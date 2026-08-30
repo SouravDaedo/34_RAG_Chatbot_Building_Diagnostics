@@ -1,0 +1,144 @@
+# Building Diagnostics Assistant local stack. PostgreSQL is NOT here — it lives on AWS RDS.
+#
+#   docker compose up                    # Qdrant + backend + frontend
+#   docker compose --profile dev up      # also starts the SSH tunnel + dev container
+#   docker compose down -v               # wipe Qdrant data
+#
+# The db-tunnel service is DEV-ONLY (no client VPN). It forwards a local port to
+# RDS through the bastion host. Environments inside the VPC can omit the `dev`
+# profile and point DB_HOST straight at RDS.
+# Only the .env changes between the two environments — never the code.
+#
+# The `dev` service (below) is a long-lived container for the fast iterative loop:
+# load the embedding model ONCE and exec scripts into it, instead of a fresh
+# `docker compose run --rm` per command (which reloads/re-downloads the model and
+# pays a ~3s connection setup every time). See docs/18-dev-container.md.
+
+services:
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: building_diagnostics_qdrant
+    restart: unless-stopped
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage   # persists between restarts
+    networks:
+      - building_diagnostics_net
+
+  # Dev-only SSH tunnel: 0.0.0.0:5432 (inside building_diagnostics_net) -> RDS:5432 via bastion.
+  # Backend reaches RDS by setting DB_HOST=db-tunnel, DB_PORT=5432 in config/.env.
+  db-tunnel:
+    image: jnovack/autossh:latest
+    container_name: building_diagnostics_db_tunnel
+    profiles: ["dev"]
+    restart: unless-stopped
+    # Publish to the host too, so host-side scripts (uv run …) can reach RDS at
+    # 127.0.0.1:15432 — same sidecar, no separate manual ssh tunnel needed.
+    ports:
+      - "127.0.0.1:15432:5432"
+    env_file:
+      - config/.env
+    environment:
+      # SSH_* values come from config/.env via:  docker compose --env-file config/.env --profile dev up
+      # Bastion (the SSH server we connect to):
+      SSH_REMOTE_USER: ${SSH_BASTION_USER:-ec2-user}
+      SSH_REMOTE_HOST: ${SSH_BASTION_HOST:-}
+      SSH_REMOTE_PORT: ${SSH_BASTION_PORT:-22}
+      # Local listener — bind 0.0.0.0 so other compose services can reach it:
+      SSH_BIND_IP: "0.0.0.0"
+      SSH_TUNNEL_PORT: "5432"
+      # Forward target (the RDS endpoint, resolved from the bastion):
+      SSH_TARGET_HOST: "${DB_RDS_HOST:-}"
+      SSH_TARGET_PORT: "${DB_RDS_PORT:-5432}"
+      SSH_MODE: "-L"
+    volumes:
+      # Read-only mount of the bastion private key (gitignored *.pem / *.key).
+      - ${SSH_KEY_PATH:-./config/bastion-key.pem}:/id_rsa:ro
+    networks:
+      - building_diagnostics_net
+
+  backend:
+    build:
+      context: .                     # repo root so the image sees pyproject.toml + uv.lock
+      dockerfile: backend/Dockerfile
+    container_name: building_diagnostics_backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - config/.env
+    environment:
+      QDRANT_HOST: qdrant   # Docker resolves this to the Qdrant container
+      QDRANT_PORT: 6333
+    volumes:
+      # fastembed downloads the embedding model to /tmp/fastembed_cache (its
+      # default). Persist it so a rebuilt/recreated container doesn't re-download
+      # ~80 MB on first use — an interrupted download here 500s every semantic
+      # request until the broken cache is cleared.
+      - building_diagnostics_model_cache:/tmp/fastembed_cache
+    depends_on:
+      - qdrant
+    networks:
+      - building_diagnostics_net
+
+  frontend:
+    build: ./frontend
+    container_name: building_diagnostics_frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - building_diagnostics_net
+
+  # ── Dev container (DEV-ONLY) — the fast iterative loop ──────────────────────
+  # A long-lived container that just sleeps; you `docker exec` work into it. The
+  # win: the fastembed model loads ONCE (cached on the model-cache volume) and the
+  # shared RDS connection is reused, so repeated runs are fast. Live code is
+  # bind-mounted, so edits on the host take effect immediately — no rebuild.
+  #
+  #   docker compose --env-file config/.env --profile dev up -d dev db-tunnel qdrant
+  #   docker exec building_diagnostics_dev python scripts/engine_smoke.py
+  #   docker exec building_diagnostics_dev python scripts/eval_retrieval.py
+  #
+  # Consequences of leaving it up (see docs/18-dev-container.md):
+  #   * holds ~a few hundred MB RAM (model) + ONE RDS connection slot while idle;
+  #   * runs your current working-tree code (whatever branch is checked out);
+  #   * does NOT auto-clean — stop with `docker compose --profile dev down` or
+  #     `docker rm -f building_diagnostics_dev`.
+  # Tear it down when you're done; it is a convenience, not part of the app.
+  dev:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: building_diagnostics_dev
+    profiles: ["dev"]
+    restart: "no"                  # a dev shell should not auto-restart
+    command: ["sleep", "infinity"]
+    env_file:
+      - config/.env
+    environment:
+      QDRANT_HOST: qdrant
+      QDRANT_PORT: 6333
+    volumes:
+      - building_diagnostics_model_cache:/root/.cache   # persist the fastembed/HF model across restarts
+      - ./backend:/app/backend          # live code — no rebuild needed to test edits
+      - ./scripts:/app/scripts
+      - ./evaluation:/app/evaluation
+      - ./pipeline:/app/pipeline        # cold-start ingestion entrypoint
+      - ./tests:/app/tests             # pytest unit tests (testpaths=["tests"])
+      - ./logs:/app/logs               # persist script output (e.g. generation_test.log) to host
+    depends_on:
+      - qdrant
+      - db-tunnel
+    networks:
+      - building_diagnostics_net
+
+volumes:
+  qdrant_data:
+  building_diagnostics_model_cache:   # fastembed/HuggingFace model cache for the dev container
+
+networks:
+  building_diagnostics_net:
+    driver: bridge

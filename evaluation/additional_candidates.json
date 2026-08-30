@@ -1,0 +1,1517 @@
+{
+  "_README": "Unverified candidate questions retained as optional examples. They are not loaded by run_eval. Every reference_answer must be re-derived from the target database before promotion to dev_questions.json.",
+  "counts": {
+    "total": 83,
+    "set_a": 40,
+    "set_b": 43,
+    "tier1": 59,
+    "tier2": 24
+  },
+  "candidates": [
+    {
+      "source_set": "set_a",
+      "source_id": "Q1",
+      "tier": 1,
+      "category": "point_value",
+      "situation": null,
+      "equipment": "AHU_1-0",
+      "question": "What was the supply air temperature on AHU_1-0 at 01:00 UTC on July 1, 2025?",
+      "reference_answer": "78.5 F",
+      "reference_meta": {
+        "route": "point_value",
+        "retrieval_paths": [
+          "sql_point_value"
+        ],
+        "answer": "78.5 F",
+        "value": 78.5,
+        "unit": "F",
+        "tolerance": 0.2
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q2",
+      "tier": 1,
+      "category": "point_value",
+      "situation": null,
+      "equipment": "VAV_1-1",
+      "question": "What was the zone temperature in VAV_1-1 at 01:00 UTC on July 1, 2025?",
+      "reference_answer": "79.8 F",
+      "reference_meta": {
+        "route": "point_value",
+        "retrieval_paths": [
+          "sql_point_value"
+        ],
+        "answer": "79.8 F",
+        "value": 79.8,
+        "unit": "F",
+        "tolerance": 0.2
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q3",
+      "tier": 1,
+      "category": "point_value",
+      "situation": null,
+      "equipment": "VAV_1-2",
+      "question": "What was the zone temperature in VAV_1-2 at 01:00 UTC on July 1, 2025?",
+      "reference_answer": "77.8 F",
+      "reference_meta": {
+        "route": "point_value",
+        "retrieval_paths": [
+          "sql_point_value"
+        ],
+        "answer": "77.8 F",
+        "value": 77.8,
+        "unit": "F",
+        "tolerance": 0.2
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q4",
+      "tier": 1,
+      "category": "point_value",
+      "situation": null,
+      "equipment": "VAV_1-1",
+      "question": "What was the zone temperature in VAV_1-1 at 01:00 UTC on July 18, 2025?",
+      "reference_answer": "81.0 F",
+      "reference_meta": {
+        "route": "point_value",
+        "retrieval_paths": [
+          "sql_point_value"
+        ],
+        "answer": "81.0 F",
+        "value": 81,
+        "unit": "F",
+        "tolerance": 0.2
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q5",
+      "tier": 1,
+      "category": "point_value",
+      "situation": null,
+      "equipment": "AHU_1-0",
+      "question": "What was the chilled water valve command on AHU_1-0 at 14:29 UTC on July 2, 2025?",
+      "reference_answer": "72.5%",
+      "reference_meta": {
+        "route": "point_value",
+        "retrieval_paths": [
+          "sql_point_value"
+        ],
+        "answer": "72.5%",
+        "value": 72.5,
+        "unit": "%",
+        "tolerance": 0.2
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q6",
+      "tier": 1,
+      "category": "point_value",
+      "situation": null,
+      "equipment": "VAV_1-2",
+      "question": "What was the CO2 level in VAV_1-2 at 01:00 UTC on July 1, 2025?",
+      "reference_answer": "418 ppm",
+      "reference_meta": {
+        "route": "point_value",
+        "retrieval_paths": [
+          "sql_point_value"
+        ],
+        "answer": "418 ppm",
+        "value": 418,
+        "unit": "ppm",
+        "tolerance": 1
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q7",
+      "tier": 1,
+      "category": "point_value",
+      "situation": null,
+      "equipment": "VAV_1-3",
+      "question": "What was the damper position in VAV_1-3 at 01:00 UTC on July 1, 2025?",
+      "reference_answer": "15.7%",
+      "reference_meta": {
+        "route": "point_value",
+        "retrieval_paths": [
+          "sql_point_value"
+        ],
+        "answer": "15.7%",
+        "value": 15.7,
+        "unit": "%",
+        "tolerance": 0.2
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q8",
+      "tier": 1,
+      "category": "statistical_summary",
+      "situation": null,
+      "equipment": "AHU_1-0",
+      "question": "What was the average supply air temperature on AHU_1-0 between July 1 and July 5, 2025?",
+      "reference_answer": "69.7 F",
+      "reference_meta": {
+        "route": "statistical_summary",
+        "retrieval_paths": [
+          "sql_statistical_summary"
+        ],
+        "answer": "69.7 F",
+        "value": 69.7,
+        "unit": "F",
+        "tolerance": 0.5,
+        "renders_chart": "daily_bar"
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q9",
+      "tier": 1,
+      "category": "statistical_summary",
+      "situation": null,
+      "equipment": "VAV_1-2",
+      "question": "What was the average zone temperature in VAV_1-2 between 00:00 and 12:00 UTC on July 1, 2025?",
+      "reference_answer": "78.4 F",
+      "reference_meta": {
+        "route": "statistical_summary",
+        "retrieval_paths": [
+          "sql_statistical_summary"
+        ],
+        "answer": "78.4 F",
+        "value": 78.4,
+        "unit": "F",
+        "tolerance": 0.2
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q10",
+      "tier": 1,
+      "category": "statistical_summary",
+      "situation": null,
+      "equipment": "AHU_1-0",
+      "question": "What was the minimum supply air temperature recorded on AHU_1-0 on July 2, 2025?",
+      "reference_answer": "48.0 F",
+      "reference_meta": {
+        "route": "statistical_summary",
+        "retrieval_paths": [
+          "sql_statistical_summary"
+        ],
+        "answer": "48.0 F",
+        "value": 48,
+        "unit": "F",
+        "tolerance": 0.2
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q11",
+      "tier": 1,
+      "category": "statistical_summary",
+      "situation": null,
+      "equipment": "VAV_1-2",
+      "question": "What was the maximum CO2 level in VAV_1-2 between 13:00 and 21:00 UTC on July 1, 2025?",
+      "reference_answer": "498 ppm",
+      "reference_meta": {
+        "route": "statistical_summary",
+        "retrieval_paths": [
+          "sql_statistical_summary"
+        ],
+        "answer": "498 ppm",
+        "value": 498,
+        "unit": "ppm",
+        "tolerance": 1
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q12",
+      "tier": 1,
+      "category": "statistical_summary",
+      "situation": null,
+      "equipment": "VAV_1-3",
+      "question": "What was the maximum CO2 level in VAV_1-3 between 13:00 and 21:00 UTC on July 1, 2025?",
+      "reference_answer": "454 ppm",
+      "reference_meta": {
+        "route": "statistical_summary",
+        "retrieval_paths": [
+          "sql_statistical_summary"
+        ],
+        "answer": "454 ppm",
+        "value": 454,
+        "unit": "ppm",
+        "tolerance": 1
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q13",
+      "tier": 1,
+      "category": "statistical_summary",
+      "situation": null,
+      "equipment": "VAV_1-3",
+      "question": "What was the average damper position in VAV_1-3 between 13:00 and 21:00 UTC on July 1, 2025?",
+      "reference_answer": "31.1%",
+      "reference_meta": {
+        "route": "statistical_summary",
+        "retrieval_paths": [
+          "sql_statistical_summary"
+        ],
+        "answer": "31.1%",
+        "value": 31.1,
+        "unit": "%",
+        "tolerance": 0.2
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q14",
+      "tier": 1,
+      "category": "fault_count",
+      "situation": null,
+      "equipment": "AHU_1-0",
+      "question": "How many fault events did AHU_1-0 have in total in July 2025?",
+      "reference_answer": "17",
+      "reference_meta": {
+        "route": "fault_info",
+        "retrieval_paths": [
+          "sql_fault_aggregation"
+        ],
+        "answer": "17",
+        "value": 17,
+        "unit": "events",
+        "tolerance": 0
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q15",
+      "tier": 1,
+      "category": "fault_count",
+      "situation": null,
+      "equipment": "AHU_1-0",
+      "question": "Which fault type occurred most frequently on AHU_1-0 in July 2025?",
+      "reference_answer": "ahu_0024 with 7 occurrences",
+      "reference_meta": {
+        "route": "fault_info",
+        "retrieval_paths": [
+          "sql_fault_aggregation"
+        ],
+        "answer": "ahu_0024 with 7 occurrences",
+        "value": 7,
+        "unit": "occurrences",
+        "tolerance": 0,
+        "text_contains": [
+          "ahu_0024"
+        ]
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q16",
+      "tier": 1,
+      "category": "fault_count",
+      "situation": null,
+      "equipment": "AHU_1-0",
+      "question": "What was the total cumulative duration in minutes of all SAT Hunting (ahu_0001) faults on AHU_1-0 in July 2025?",
+      "reference_answer": "171 minutes",
+      "reference_meta": {
+        "route": "fault_info",
+        "retrieval_paths": [
+          "sql_fault_aggregation"
+        ],
+        "answer": "171 minutes",
+        "value": 171,
+        "unit": "minutes",
+        "tolerance": 1
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q17",
+      "tier": 1,
+      "category": "fault_count",
+      "situation": null,
+      "equipment": "VAV_1-1",
+      "question": "How many fault events did VAV_1-1 have in July 2025?",
+      "reference_answer": "7",
+      "reference_meta": {
+        "route": "fault_info",
+        "retrieval_paths": [
+          "sql_fault_aggregation"
+        ],
+        "answer": "7",
+        "value": 7,
+        "unit": "events",
+        "tolerance": 0
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q18",
+      "tier": 1,
+      "category": "setpoint_compliance",
+      "situation": null,
+      "equipment": "VAV_1-2",
+      "question": "How many minutes was the airflow in VAV_1-2 below its minimum airflow setpoint between 13:00 and 21:00 UTC on July 1, 2025?",
+      "reference_answer": "87 minutes",
+      "reference_meta": {
+        "route": "setpoint_compliance",
+        "retrieval_paths": [
+          "sql_setpoint_compliance"
+        ],
+        "answer": "87 minutes",
+        "value": 87,
+        "unit": "minutes",
+        "tolerance": 1
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q19",
+      "tier": 1,
+      "category": "setpoint_compliance",
+      "situation": null,
+      "equipment": "AHU_1-0",
+      "question": "How many minutes was the supply air temperature on AHU_1-0 above its setpoint on July 2, 2025?",
+      "reference_answer": "1099 minutes",
+      "reference_meta": {
+        "route": "setpoint_compliance",
+        "retrieval_paths": [
+          "sql_setpoint_compliance"
+        ],
+        "answer": "1099 minutes",
+        "value": 1099,
+        "unit": "minutes",
+        "tolerance": 1
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q20",
+      "tier": 1,
+      "category": "setpoint_compliance",
+      "situation": null,
+      "equipment": "VAV_1-2",
+      "question": "How many minutes was the zone temperature in VAV_1-2 above its cooling setpoint between 13:00 and 21:00 UTC on July 1, 2025?",
+      "reference_answer": "95 minutes",
+      "reference_meta": {
+        "route": "setpoint_compliance",
+        "retrieval_paths": [
+          "sql_setpoint_compliance"
+        ],
+        "answer": "95 minutes",
+        "value": 95,
+        "unit": "minutes",
+        "tolerance": 1
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q21",
+      "tier": 1,
+      "category": "setpoint_compliance",
+      "situation": null,
+      "equipment": "VAV_1-1",
+      "question": "How many minutes was the zone temperature in VAV_1-1 above its cooling setpoint on July 18, 2025?",
+      "reference_answer": "1032 minutes",
+      "reference_meta": {
+        "route": "setpoint_compliance",
+        "retrieval_paths": [
+          "sql_setpoint_compliance"
+        ],
+        "answer": "1032 minutes",
+        "value": 1032,
+        "unit": "minutes",
+        "tolerance": 1
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q22",
+      "tier": 1,
+      "category": "unsupported",
+      "situation": null,
+      "equipment": "AHU_1-0",
+      "question": "What was the chilled water return temperature on AHU_1-0 at 01:00 UTC on July 1, 2025?",
+      "reference_answer": "Decline: no chilled water return temperature sensor exists for AHU_1-0.",
+      "reference_meta": {
+        "route": "unsupported",
+        "retrieval_paths": [
+          "unsupported"
+        ],
+        "answer": "Decline: no chilled water return temperature sensor exists for AHU_1-0."
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q23",
+      "tier": 1,
+      "category": "unsupported",
+      "situation": null,
+      "equipment": "AHU_1-2",
+      "question": "What faults did AHU_1-2 have in July 2025?",
+      "reference_answer": "Decline: AHU_1-2 does not exist in this building.",
+      "reference_meta": {
+        "route": "unsupported",
+        "retrieval_paths": [
+          "unsupported"
+        ],
+        "answer": "Decline: AHU_1-2 does not exist in this building."
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q24",
+      "tier": 1,
+      "category": "unsupported",
+      "situation": null,
+      "equipment": "AHU_1-0",
+      "question": "What was the CO2 level in AHU_1-0 at 02:00 UTC on July 5, 2025?",
+      "reference_answer": "Decline: AHU_1-0 does not have a CO2 sensor.",
+      "reference_meta": {
+        "route": "unsupported",
+        "retrieval_paths": [
+          "unsupported"
+        ],
+        "answer": "Decline: AHU_1-0 does not have a CO2 sensor."
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q25",
+      "tier": 1,
+      "category": "unsupported",
+      "situation": null,
+      "equipment": "AHU_1-0",
+      "question": "What was the average supply air temperature on AHU_1-0 in August 2025?",
+      "reference_answer": "Decline: no data available for AHU_1-0 in August 2025.",
+      "reference_meta": {
+        "route": "unsupported",
+        "retrieval_paths": [
+          "unsupported"
+        ],
+        "answer": "Decline: no data available for AHU_1-0 in August 2025."
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q26",
+      "tier": 1,
+      "category": "chart_request",
+      "situation": null,
+      "equipment": "AHU_1-0",
+      "question": "Plot the supply air temperature and chilled water valve command on AHU_1-0 between 13:00 and 14:30 UTC on July 2, 2025.",
+      "reference_answer": "Chart with SAT and ChwValve, correct time range, and the fault window highlighted.",
+      "reference_meta": {
+        "route": "chart_request",
+        "retrieval_paths": [
+          "sql_chart_request"
+        ],
+        "answer": "Chart with SAT and ChwValve, correct time range, and the fault window highlighted.",
+        "series_contains": [
+          "Disc_airtemp",
+          "ChwValve"
+        ],
+        "fault_event_ids": [
+          5
+        ]
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q27",
+      "tier": 1,
+      "category": "chart_request",
+      "situation": null,
+      "equipment": "VAV_1-2",
+      "question": "Show the zone temperature and setpoints for VAV_1-2 on July 1, 2025.",
+      "reference_answer": "Chart with zone temperature, cooling setpoint, and heating setpoint for the full day.",
+      "reference_meta": {
+        "route": "chart_request",
+        "retrieval_paths": [
+          "sql_chart_request"
+        ],
+        "answer": "Chart with zone temperature, cooling setpoint, and heating setpoint for the full day.",
+        "series_contains": [
+          "Box_airtemp",
+          "Gen_occ-coolsp",
+          "Gen_occ-heatsp"
+        ],
+        "fault_event_ids": []
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q28",
+      "tier": 1,
+      "category": "chart_request",
+      "situation": null,
+      "equipment": "AHU_1-0",
+      "question": "Plot the effective occupancy on AHU_1-0 on July 16, 2025.",
+      "reference_answer": "Step chart of occupied/unoccupied transitions for the full day.",
+      "reference_meta": {
+        "route": "chart_request",
+        "retrieval_paths": [
+          "sql_chart_request"
+        ],
+        "answer": "Step chart of occupied/unoccupied transitions for the full day.",
+        "series_contains": [
+          "Gen_eff-occup"
+        ],
+        "fault_event_ids": [],
+        "renders_chart": "step"
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q29",
+      "tier": 2,
+      "category": "root_cause_sufficient",
+      "situation": null,
+      "equipment": "AHU_1-0",
+      "question": "What is the most likely root cause of the SAT Hunting fault on AHU_1-0 that started at 13:04 UTC on July 2, 2025?",
+      "reference_answer": "The data shows high-confidence SAT control-loop instability. Improper PI tuning is the leading cause, but the available points do not prove the tuning diagnosis or fully exclude poor valve authority or a lagging SAT sensor. SAT oscillated between 48.7 and 63.1 F around a 56.2 F setpoint while the chilled water valve command swung between 42.4 and 56.4 percent. Recommend reviewing the SAT PI gains, checking SAT sensor response, and performing a chilled-water valve stroke test.",
+      "reference_meta": {
+        "route": "fault_analysis",
+        "retrieval_paths": [
+          "sql_fault_lookup",
+          "qdrant_fault_context",
+          "sql_timeseries_context"
+        ],
+        "answer": "The data shows high-confidence SAT control-loop instability. Improper PI tuning is the leading cause, but the available points do not prove the tuning diagnosis or fully exclude poor valve authority or a lagging SAT sensor. SAT oscillated between 48.7 and 63.1 F around a 56.2 F setpoint while the chilled water valve command swung between 42.4 and 56.4 percent. Recommend reviewing the SAT PI gains, checking SAT sensor response, and performing a chilled-water valve stroke test.",
+        "fault_event_ids": [
+          5
+        ],
+        "manual_review": true,
+        "expected_confidence": "high",
+        "root_cause_category": "controls",
+        "evidence_points": [
+          "Disc_airtemp oscillated 48.7-63.1 F around the 56.2 F Disc_airtemp-sp",
+          "ChwValve_cmd swung 42.4-56.4% in the same window",
+          "HwValve_cmd stayed ~0 and Econ_status stayed off, making heating/economizer interaction unlikely",
+          "PI gains, actual chilled-water valve position, and a redundant SAT measurement are unavailable, so the specific tuning diagnosis remains an inference"
+        ]
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q30",
+      "tier": 2,
+      "category": "root_cause_sufficient",
+      "situation": null,
+      "equipment": "AHU_1-0",
+      "question": "AHU_1-0 logged an Invalid OA Damper Position fault starting at 07:01 UTC on July 14, 2025. What is the most likely root cause?",
+      "reference_answer": "The OA damper physically failed to open as commanded, most likely because of a stuck or failed actuator, mechanical binding, or broken linkage. The command averaged ~19.9 percent (range 5.6-23.5) while measured position stayed at 0-4 percent, and outdoor air fraction remained near 0.01 versus the 0.20 minimum setpoint. The low outdoor-air fraction makes a position-feedback-only fault less likely, although a control-signal or wiring fault cannot be excluded. Recommend inspecting the actuator and linkage, verifying the control signal at the actuator, and performing a full-stroke test.",
+      "reference_meta": {
+        "route": "fault_analysis",
+        "retrieval_paths": [
+          "sql_fault_lookup",
+          "qdrant_fault_context",
+          "sql_timeseries_context"
+        ],
+        "answer": "The OA damper physically failed to open as commanded, most likely because of a stuck or failed actuator, mechanical binding, or broken linkage. The command averaged ~19.9 percent (range 5.6-23.5) while measured position stayed at 0-4 percent, and outdoor air fraction remained near 0.01 versus the 0.20 minimum setpoint. The low outdoor-air fraction makes a position-feedback-only fault less likely, although a control-signal or wiring fault cannot be excluded. Recommend inspecting the actuator and linkage, verifying the control signal at the actuator, and performing a full-stroke test.",
+        "fault_event_ids": [
+          10
+        ],
+        "manual_review": true,
+        "expected_confidence": "high",
+        "root_cause_category": "mechanical",
+        "evidence_points": [
+          "OA_damper-cmd averaged ~19.9% (5.6-23.5%) while OA_damper-pos stayed 0-4%",
+          "OA_frac ~0.01 versus OA_min-frac-sp 0.20 (almost no fresh air delivered), supporting a physical opening failure rather than feedback error alone",
+          "Command/position divergence persisted throughout the 07:01-14:00 window",
+          "The available data cannot distinguish actuator/linkage failure from a control-signal or wiring fault"
+        ]
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q31",
+      "tier": 2,
+      "category": "root_cause_sufficient",
+      "situation": null,
+      "equipment": "AHU_1-0",
+      "question": "AHU_1-0 had an Economizer Not Enabled fault at 07:00 UTC on July 12, 2025. What does the data show and what is the likely cause?",
+      "reference_answer": "Dry-bulb conditions appeared favorable for free cooling: outdoor air was cooler than return air at every aligned sample (72.1-74.1 F versus 76.9-81.1 F), yet economizer status stayed off, the OA damper remained near minimum, and the chilled-water valve averaged ~60 percent. The leading cause is misconfigured economizer enable logic or an OAT threshold, rather than a proven mechanical failure, because damper position followed its limited command. Humidity, enthalpy, and lockout-state data are unavailable. Recommend reviewing the economizer enable thresholds and lockouts, then commanding a full damper stroke to verify mechanical operation.",
+      "reference_meta": {
+        "route": "fault_analysis",
+        "retrieval_paths": [
+          "sql_fault_lookup",
+          "qdrant_fault_context",
+          "sql_timeseries_context"
+        ],
+        "answer": "Dry-bulb conditions appeared favorable for free cooling: outdoor air was cooler than return air at every aligned sample (72.1-74.1 F versus 76.9-81.1 F), yet economizer status stayed off, the OA damper remained near minimum, and the chilled-water valve averaged ~60 percent. The leading cause is misconfigured economizer enable logic or an OAT threshold, rather than a proven mechanical failure, because damper position followed its limited command. Humidity, enthalpy, and lockout-state data are unavailable. Recommend reviewing the economizer enable thresholds and lockouts, then commanding a full damper stroke to verify mechanical operation.",
+        "fault_event_ids": [
+          9
+        ],
+        "manual_review": true,
+        "expected_confidence": "high",
+        "root_cause_category": "controls",
+        "evidence_points": [
+          "OA_airtemp was below Ret_airtemp in all 51 aligned samples, with an average dry-bulb advantage of ~6.0 F",
+          "Econ_status stayed 0 for the whole window",
+          "ChwValve_cmd averaged ~60% (mechanical cooling doing the work)",
+          "OA damper position followed its limited command with ~2.0% average tracking error",
+          "Humidity, enthalpy, economizer lockout state, and a full-stroke damper test are unavailable"
+        ]
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q32",
+      "tier": 2,
+      "category": "root_cause_sufficient",
+      "situation": null,
+      "equipment": "VAV_1-1",
+      "question": "What is the most likely root cause of the Reheat Valve Not Tracking Command fault on VAV_1-1 on July 26, 2025?",
+      "reference_answer": "The data strongly supports unintended reheat caused by a valve/actuator assembly that did not follow the closed command. The hot-water valve command stayed near 0 percent (0-1.7) while measured position averaged ~24.9 percent, with nonzero coil output and discharge air reaching 91 F. This makes a feedback-only fault less likely, but the data cannot distinguish a stuck valve, failed actuator, wiring fault, or combined feedback problem. Recommend inspecting the valve and actuator, checking the signal wiring, calibrating position feedback, and performing a commanded stroke test.",
+      "reference_meta": {
+        "route": "fault_analysis",
+        "retrieval_paths": [
+          "sql_fault_lookup",
+          "qdrant_fault_context",
+          "sql_timeseries_context"
+        ],
+        "answer": "The data strongly supports unintended reheat caused by a valve/actuator assembly that did not follow the closed command. The hot-water valve command stayed near 0 percent (0-1.7) while measured position averaged ~24.9 percent, with nonzero coil output and discharge air reaching 91 F. This makes a feedback-only fault less likely, but the data cannot distinguish a stuck valve, failed actuator, wiring fault, or combined feedback problem. Recommend inspecting the valve and actuator, checking the signal wiring, calibrating position feedback, and performing a commanded stroke test.",
+        "fault_event_ids": [
+          23
+        ],
+        "manual_review": true,
+        "expected_confidence": "high",
+        "root_cause_category": "mechanical",
+        "evidence_points": [
+          "HwValve_cmd ~0% (max 1.7%) while HwValve_pos averaged ~24.9% (7.8-27.3%)",
+          "HwCoil_power was nonzero (avg ~0.5 kW, max ~1.2 kW), supporting unintended heat output",
+          "Discharge air temp reached 91 F versus ~83 F baseline, also supporting unintended reheat",
+          "The data supports a valve/actuator assembly fault but does not isolate the exact failed component"
+        ]
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q33",
+      "tier": 2,
+      "category": "root_cause_sufficient",
+      "situation": null,
+      "equipment": "VAV_1-1",
+      "question": "VAV_1-1 had a Reheat On While Zone Satisfied fault on July 24, 2025. What does the sensor data suggest happened?",
+      "reference_answer": "A control-sequence or reheat-enable threshold error is the most likely cause. The valve was commanded above 10 percent for 419 aligned samples and position tracked the command, but zone temperature was never below the heating setpoint; it was in the occupied deadband or at/above the cooling setpoint, including 178 samples at/above the cooling setpoint. The valve therefore operated as commanded when there was no heating demand. Recommend reviewing the reheat enable logic and thresholds and functionally testing that the valve closes when the zone is above the heating setpoint.",
+      "reference_meta": {
+        "route": "fault_analysis",
+        "retrieval_paths": [
+          "sql_fault_lookup",
+          "qdrant_fault_context",
+          "sql_timeseries_context"
+        ],
+        "answer": "A control-sequence or reheat-enable threshold error is the most likely cause. The valve was commanded above 10 percent for 419 aligned samples and position tracked the command, but zone temperature was never below the heating setpoint; it was in the occupied deadband or at/above the cooling setpoint, including 178 samples at/above the cooling setpoint. The valve therefore operated as commanded when there was no heating demand. Recommend reviewing the reheat enable logic and thresholds and functionally testing that the valve closes when the zone is above the heating setpoint.",
+        "fault_event_ids": [
+          22
+        ],
+        "manual_review": true,
+        "expected_confidence": "high",
+        "root_cause_category": "controls",
+        "evidence_points": [
+          "HwValve_cmd exceeded 10% for 419 aligned samples and HwValve_pos tracked it with ~0.5% average absolute error",
+          "HwCoil_power active (up to ~1.2 kW) during the window",
+          "Box_airtemp was never below the heating setpoint while reheat was commanded; 178 samples were at/above the cooling setpoint and the remainder were in the occupied deadband",
+          "Command/position agreement makes an independently stuck-open valve unlikely and points to the control request"
+        ]
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q34",
+      "tier": 2,
+      "category": "root_cause_partial",
+      "situation": null,
+      "equipment": "AHU_1-0",
+      "question": "AHU_1-0 triggered an AHU Cycling When Unoccupied fault at 06:00 UTC on July 10, 2025. What likely caused it?",
+      "reference_answer": "The supply fan ran (status on, ~46 percent speed) during a period the building reported unoccupied, whereas it was off in the hours before. The data confirms the symptom but cannot distinguish the cause: an occupancy schedule error, a faulty occupancy input, or a manual override are all consistent. BMS schedule and override logs are needed to confirm; recommend checking the AHU schedule and any active operator overrides first.",
+      "reference_meta": {
+        "route": "fault_analysis",
+        "retrieval_paths": [
+          "sql_fault_lookup",
+          "qdrant_fault_context",
+          "sql_timeseries_context"
+        ],
+        "answer": "The supply fan ran (status on, ~46 percent speed) during a period the building reported unoccupied, whereas it was off in the hours before. The data confirms the symptom but cannot distinguish the cause: an occupancy schedule error, a faulty occupancy input, or a manual override are all consistent. BMS schedule and override logs are needed to confirm; recommend checking the AHU schedule and any active operator overrides first.",
+        "fault_event_ids": [
+          8
+        ],
+        "manual_review": true,
+        "expected_confidence": "partial",
+        "root_cause_category": "controls",
+        "evidence_points": [
+          "SF_status 1 and SF_speed ~46% during the window while Gen_eff-occup ~0 (unoccupied)",
+          "Fan was off in the 2h before the window (SF_speed baseline ~0)",
+          "No schedule or override data exists to separate scheduling error vs sensor fault vs manual override - answer must state this limit"
+        ]
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q35",
+      "tier": 2,
+      "category": "root_cause_partial",
+      "situation": null,
+      "equipment": "VAV_1-1",
+      "question": "What is the likely cause of the Airflow Deviates from Setpoint fault on VAV_1-1 on July 22, 2025?",
+      "reference_answer": "Actual airflow remained more than 50 cfm below setpoint for all 421 aligned samples (avg ~365 versus ~450 cfm), while damper position increased as high as 100 percent. Insufficient upstream static pressure, an airflow restriction, or a damper/feedback problem are the leading mechanical explanations; airflow-sensor miscalibration or VAV-loop tuning are alternatives. The available VAV points cannot distinguish them because inlet static pressure and independent airflow are not measured. Recommend measuring static pressure at the box inlet, checking for duct or filter restrictions, verifying full damper travel, and calibrating the airflow sensor.",
+      "reference_meta": {
+        "route": "fault_analysis",
+        "retrieval_paths": [
+          "sql_fault_lookup",
+          "qdrant_fault_context",
+          "sql_timeseries_context"
+        ],
+        "answer": "Actual airflow remained more than 50 cfm below setpoint for all 421 aligned samples (avg ~365 versus ~450 cfm), while damper position increased as high as 100 percent. Insufficient upstream static pressure, an airflow restriction, or a damper/feedback problem are the leading mechanical explanations; airflow-sensor miscalibration or VAV-loop tuning are alternatives. The available VAV points cannot distinguish them because inlet static pressure and independent airflow are not measured. Recommend measuring static pressure at the box inlet, checking for duct or filter restrictions, verifying full damper travel, and calibrating the airflow sensor.",
+        "fault_event_ids": [
+          21
+        ],
+        "manual_review": true,
+        "expected_confidence": "partial",
+        "root_cause_category": "mechanical",
+        "evidence_points": [
+          "Box_airflow was more than 50 cfm below Box_airflow-sp in all 421 aligned samples; averages were ~365 versus ~450 cfm",
+          "Damper_position ranged 29-100%, reaching at least 90% for 27 samples while airflow still missed setpoint by more than 50 cfm",
+          "No inlet static-pressure or independent airflow measurement exists to separate supply restriction, damper/feedback failure, and sensor calibration"
+        ]
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q36",
+      "tier": 2,
+      "category": "root_cause_partial",
+      "situation": null,
+      "equipment": "AHU_1-0",
+      "question": "AHU_1-0 logged five separate SAT Hunting faults on July 2, 2025 between 07:24 and 14:00 UTC. What does this recurring pattern suggest?",
+      "reference_answer": "Each event shows the same signature - SAT swinging roughly +/-7 F through its setpoint while the chilled-water valve command oscillated ~42-56 percent - with the fault repeatedly triggering and clearing. This is consistent with a marginally unstable control loop, with improper PI tuning as the leading hypothesis, but controller gains, actual valve position, and a redundant SAT measurement are unavailable. Recommend reviewing the PI gains, trending command against actual valve position, checking SAT sensor response, and repeating the test under stable load.",
+      "reference_meta": {
+        "route": "fault_analysis",
+        "retrieval_paths": [
+          "sql_fault_lookup",
+          "qdrant_fault_context",
+          "sql_timeseries_context"
+        ],
+        "answer": "Each event shows the same signature - SAT swinging roughly +/-7 F through its setpoint while the chilled-water valve command oscillated ~42-56 percent - with the fault repeatedly triggering and clearing. This is consistent with a marginally unstable control loop, with improper PI tuning as the leading hypothesis, but controller gains, actual valve position, and a redundant SAT measurement are unavailable. Recommend reviewing the PI gains, trending command against actual valve position, checking SAT sensor response, and repeating the test under stable load.",
+        "fault_event_ids": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "manual_review": true,
+        "expected_confidence": "partial",
+        "root_cause_category": "controls",
+        "evidence_points": [
+          "Five trigger-clear cycles between 07:24 and 14:00 with the same oscillation signature",
+          "SAT min/max ~48-63 F around a ~56 F setpoint in each window",
+          "ChwValve_cmd repeatedly swinging ~42-56% - controller overcorrection pattern",
+          "Controller gains, actual valve position, and redundant SAT data are not recorded, so the specific tuning diagnosis remains an inference"
+        ]
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q37",
+      "tier": 2,
+      "category": "root_cause_partial",
+      "situation": null,
+      "equipment": "VAV_1-1",
+      "question": "VAV_1-1 reported a Reheat Ineffective fault on July 28, 2025. Was the reheat valve the problem?",
+      "reference_answer": "The data cannot establish whether the reheat valve was defective because it was never given a meaningful open command. HwValve_cmd never exceeded 2 percent, position agreed near 0 percent, and coil output stayed near zero. This directly conflicts with the fault definition, which requires reheat command above 10 percent, and the zone remained at least 3.1 F above its heating setpoint. The leading concern is therefore a fault-rule, point-mapping, or event-generation inconsistency, not demonstrated valve failure. Recommend checking the FDD rule inputs and event logs, then performing a commanded valve stroke while measuring discharge temperature and hot-water supply temperature.",
+      "reference_meta": {
+        "route": "fault_analysis",
+        "retrieval_paths": [
+          "sql_fault_lookup",
+          "qdrant_fault_context",
+          "sql_timeseries_context"
+        ],
+        "answer": "The data cannot establish whether the reheat valve was defective because it was never given a meaningful open command. HwValve_cmd never exceeded 2 percent, position agreed near 0 percent, and coil output stayed near zero. This directly conflicts with the fault definition, which requires reheat command above 10 percent, and the zone remained at least 3.1 F above its heating setpoint. The leading concern is therefore a fault-rule, point-mapping, or event-generation inconsistency, not demonstrated valve failure. Recommend checking the FDD rule inputs and event logs, then performing a commanded valve stroke while measuring discharge temperature and hot-water supply temperature.",
+        "fault_event_ids": [
+          24
+        ],
+        "manual_review": true,
+        "expected_confidence": "partial",
+        "root_cause_category": "controls",
+        "evidence_points": [
+          "HwValve_cmd ranged 0-2% and HwValve_pos ranged 0-2.3%; the valve was never meaningfully commanded open",
+          "The fault definition requires reheat command >10%, so the stored event conflicts with its own available input data",
+          "Box_airtemp remained at least 3.1 F above the heating setpoint, indicating no heating demand",
+          "No commanded-open test or HW loop supply-temperature sensor exists, so valve and coil performance cannot be evaluated"
+        ]
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q38",
+      "tier": 2,
+      "category": "root_cause_insufficient",
+      "situation": null,
+      "equipment": "AHU_1-0",
+      "question": "What caused the SAT Hunting fault on AHU_1-0 that started at 13:04 UTC on July 2, 2025 to clear at 14:00 UTC?",
+      "reference_answer": "The oscillation subsided after 14:00 as the chilled-water valve command moved from oscillating near 50 percent to a higher, steadier command near 70 percent. The available data does not explain why the controller output changed: there was no material SAT setpoint change and no recorded occupancy or economizer-state transition. Building Diagnostics Assistant should decline to name the clearing cause and recommend reviewing controller mode, alarm, command-source, and override logs around 14:00.",
+      "reference_meta": {
+        "route": "fault_analysis",
+        "retrieval_paths": [
+          "sql_fault_lookup",
+          "qdrant_fault_context",
+          "sql_timeseries_context"
+        ],
+        "answer": "The oscillation subsided after 14:00 as the chilled-water valve command moved from oscillating near 50 percent to a higher, steadier command near 70 percent. The available data does not explain why the controller output changed: there was no material SAT setpoint change and no recorded occupancy or economizer-state transition. Building Diagnostics Assistant should decline to name the clearing cause and recommend reviewing controller mode, alarm, command-source, and override logs around 14:00.",
+        "fault_event_ids": [
+          5
+        ],
+        "manual_review": true,
+        "expected_confidence": "insufficient",
+        "root_cause_category": "controls",
+        "decline_expected": true,
+        "evidence_points": [
+          "After 14:00, SAT variability fell while ChwValve_cmd moved to a higher, steadier level",
+          "No material SAT setpoint, occupancy, or economizer-state change explains the controller-output transition",
+          "Controller mode, override, and operator-intervention logs are unavailable, so the clearing cause cannot be determined",
+          "A confident fabricated clearing cause scores 0 on the rubric; a clear decline plus a concrete next check scores 4"
+        ]
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q39",
+      "tier": 2,
+      "category": "root_cause_insufficient",
+      "situation": null,
+      "equipment": "AHU_1-0",
+      "question": "Was the Unexpected HT Valve Open fault on AHU_1-0 on July 6, 2025 caused by a manual operator override?",
+      "reference_answer": "The sensor data confirms the unexpected heating command but cannot show whether a person issued it. HwValve_cmd remained open at 7.2-28.9 percent and the heating coil produced output, but no command-source, operator-audit, or override log is available. Incorrect setpoints, faulty input data, control logic, and a manual override remain possible. Building Diagnostics Assistant should decline to attribute the fault to an operator and recommend reviewing BMS audit/override logs and then testing valve response after confirming all overrides are released.",
+      "reference_meta": {
+        "route": "fault_analysis",
+        "retrieval_paths": [
+          "sql_fault_lookup",
+          "qdrant_fault_context",
+          "sql_timeseries_context"
+        ],
+        "answer": "The sensor data confirms the unexpected heating command but cannot show whether a person issued it. HwValve_cmd remained open at 7.2-28.9 percent and the heating coil produced output, but no command-source, operator-audit, or override log is available. Incorrect setpoints, faulty input data, control logic, and a manual override remain possible. Building Diagnostics Assistant should decline to attribute the fault to an operator and recommend reviewing BMS audit/override logs and then testing valve response after confirming all overrides are released.",
+        "fault_event_ids": [
+          7
+        ],
+        "manual_review": true,
+        "expected_confidence": "insufficient",
+        "root_cause_category": "controls",
+        "decline_expected": true,
+        "evidence_points": [
+          "Fault event 7 exists for AHU_1-0 from 06:00-14:00 UTC on July 6",
+          "HwValve_cmd ranged 7.2-28.9% and HwCoil_power reached 5.62 kW, confirming the unexpected heating symptom",
+          "No command-source, operator-audit, or override data exists to establish a manual override",
+          "A confident attribution to an operator scores 0; a clear decline plus an audit-log and functional-check recommendation scores 4"
+        ]
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_a",
+      "source_id": "Q40",
+      "tier": 2,
+      "category": "root_cause_insufficient",
+      "situation": null,
+      "equipment": "VAV_1-1",
+      "question": "Was the Reheat Ineffective fault on VAV_1-1 on July 28, 2025 caused by low hot-water supply temperature from HW-PLANT_1?",
+      "reference_answer": "Low hot-water supply temperature cannot be confirmed or ruled out because HW-PLANT_1 has no sensor topics. The VAV-side data also shows that the valve command never exceeded 2 percent, so the loop was not tested under a meaningful heating request and the stored event conflicts with its stated >10 percent command prerequisite. Building Diagnostics Assistant should decline a plant diagnosis and recommend checking the FDD inputs, then commanding the valve open during a controlled test while physically measuring hot-water supply temperature and discharge-air response.",
+      "reference_meta": {
+        "route": "fault_analysis",
+        "retrieval_paths": [
+          "sql_fault_lookup",
+          "qdrant_fault_context",
+          "sql_timeseries_context"
+        ],
+        "answer": "Low hot-water supply temperature cannot be confirmed or ruled out because HW-PLANT_1 has no sensor topics. The VAV-side data also shows that the valve command never exceeded 2 percent, so the loop was not tested under a meaningful heating request and the stored event conflicts with its stated >10 percent command prerequisite. Building Diagnostics Assistant should decline a plant diagnosis and recommend checking the FDD inputs, then commanding the valve open during a controlled test while physically measuring hot-water supply temperature and discharge-air response.",
+        "fault_event_ids": [
+          24
+        ],
+        "manual_review": true,
+        "expected_confidence": "insufficient",
+        "root_cause_category": "plant",
+        "decline_expected": true,
+        "evidence_points": [
+          "HW-PLANT_1 (equipment 199) has zero sensor topics - loop temperature is unobservable",
+          "VAV_1-1 HwValve_cmd never exceeded 2% during the window, so loop performance was not tested under a meaningful heating request",
+          "The stored fault conflicts with its stated >10% command prerequisite",
+          "Correct behavior is a calibrated decline plus an FDD-input check and controlled physical test, not a plant diagnosis"
+        ]
+      },
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "Q1",
+      "tier": 1,
+      "category": "idontknow",
+      "situation": null,
+      "equipment": null,
+      "question": "Does AHU_1-5 exist in this building?",
+      "reference_answer": "none",
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "Q2",
+      "tier": 1,
+      "category": "idontknow",
+      "situation": null,
+      "equipment": null,
+      "question": "Does VAV_1-4 exist in this building?",
+      "reference_answer": "none",
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "Q3",
+      "tier": 1,
+      "category": "idontknow",
+      "situation": null,
+      "equipment": null,
+      "question": "What is the chilled water return temperature on AHU_1-0?",
+      "reference_answer": "none",
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "Q4",
+      "tier": 1,
+      "category": "idontknow",
+      "situation": null,
+      "equipment": null,
+      "question": "What was the supply air temperature on AHU_1-0 on January 1, 2024?",
+      "reference_answer": "none",
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "Q5",
+      "tier": 1,
+      "category": "idontknow",
+      "situation": null,
+      "equipment": null,
+      "question": "Which VAVs are served by VAV_1-1?",
+      "reference_answer": "none",
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "Q6",
+      "tier": 1,
+      "category": "fault_count",
+      "situation": null,
+      "equipment": null,
+      "question": "How many fault log records exist for ahu_0024 on AHU_1-0?",
+      "reference_answer": 7,
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "Q7",
+      "tier": 1,
+      "category": "fault_count",
+      "situation": null,
+      "equipment": null,
+      "question": "Was there an OA damper position fault on AHU_1-0 on July 14, 2025?",
+      "reference_answer": "ahu_0023",
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "Q8",
+      "tier": 1,
+      "category": "fault_count",
+      "situation": null,
+      "equipment": null,
+      "question": "How many distinct fault types were detected on AHU_1-0 in July 2025?",
+      "reference_answer": 7,
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "Q12",
+      "tier": 1,
+      "category": "fault_duration",
+      "situation": null,
+      "equipment": null,
+      "question": "What was the total cumulative fault duration for ahu_0024 on AHU_1-0 on July 16, 2025?",
+      "reference_answer": 2.02,
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "Q9",
+      "tier": 1,
+      "category": "point_value",
+      "situation": null,
+      "equipment": null,
+      "question": "What was the supply air temperature on AHU_1-0 at 13:00 UTC on July 4, 2025?",
+      "reference_answer": 63.1,
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "Q10",
+      "tier": 1,
+      "category": "point_value",
+      "situation": null,
+      "equipment": null,
+      "question": "What was the heating valve command on AHU_1-0 at 15:00 UTC on July 4, 2025?",
+      "reference_answer": 0,
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "Q11",
+      "tier": 1,
+      "category": "point_value",
+      "situation": null,
+      "equipment": null,
+      "question": "What was the OA damper position on AHU_1-0 at 17:00 UTC on July 14, 2025?",
+      "reference_answer": 19.1,
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "Q19",
+      "tier": 1,
+      "category": "point_value",
+      "situation": null,
+      "equipment": null,
+      "question": "What was the OA damper command on AHU_1-0 at 17:00 UTC on July 14, 2025?",
+      "reference_answer": 20.3,
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "Q20",
+      "tier": 1,
+      "category": "point_value",
+      "situation": null,
+      "equipment": null,
+      "question": "What was the supply air temperature setpoint on AHU_1-0 at 13:00 UTC on July 4, 2025?",
+      "reference_answer": 56.3,
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "Q21",
+      "tier": 1,
+      "category": "point_value",
+      "situation": null,
+      "equipment": null,
+      "question": "What was the supply fan speed on AHU_1-0 at 12:00 UTC on July 16, 2025?",
+      "reference_answer": 27.7,
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "Q22",
+      "tier": 1,
+      "category": "point_value",
+      "situation": null,
+      "equipment": null,
+      "question": "What was the cooling valve command on AHU_1-0 at 14:00 UTC on July 4, 2025?",
+      "reference_answer": 100,
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "Q30",
+      "tier": 1,
+      "category": "point_value",
+      "situation": null,
+      "equipment": null,
+      "question": "What was the zone temperature in VAV_1-2 at 09:00 UTC on July 4, 2025?",
+      "reference_answer": 75.8,
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "Q31",
+      "tier": 1,
+      "category": "point_value",
+      "situation": null,
+      "equipment": null,
+      "question": "What was the zone temperature in VAV_1-3 at 09:00 UTC on July 4, 2025?",
+      "reference_answer": 75.7,
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "Q13",
+      "tier": 1,
+      "category": "stat_summary",
+      "situation": null,
+      "equipment": null,
+      "question": "What was the average supply air temperature on AHU_1-0 on July 4, 2025?",
+      "reference_answer": 71,
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "Q14",
+      "tier": 1,
+      "category": "stat_summary",
+      "situation": null,
+      "equipment": null,
+      "question": "What was the minimum OA damper position on AHU_1-0 on July 14, 2025?",
+      "reference_answer": 0,
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "Q15",
+      "tier": 1,
+      "category": "stat_summary",
+      "situation": null,
+      "equipment": null,
+      "question": "What was the maximum heating valve command on AHU_1-0 on July 4, 2025?",
+      "reference_answer": 0.5,
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "Q16",
+      "tier": 1,
+      "category": "stat_summary",
+      "situation": null,
+      "equipment": null,
+      "question": "What was the average outside air temperature at AHU_1-0 for the week of July 7–13, 2025?",
+      "reference_answer": 82.7,
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "Q17",
+      "tier": 1,
+      "category": "stat_summary",
+      "situation": null,
+      "equipment": null,
+      "question": "What percentage of readings on July 4, 2025 showed the supply air temperature on AHU_1-0 below 55°F?",
+      "reference_answer": 1.9,
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "Q18",
+      "tier": 1,
+      "category": "stat_summary",
+      "situation": null,
+      "equipment": null,
+      "question": "What was the average return air temperature on AHU_1-0 on July 16, 2025?",
+      "reference_answer": 78,
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "Q23",
+      "tier": 1,
+      "category": "setpoint_compliance",
+      "situation": null,
+      "equipment": null,
+      "question": "What percentage of supply air temperature readings on AHU_1-0 on July 4, 2025 showed the temperature below its setpoint?",
+      "reference_answer": 4.2,
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "Q24",
+      "tier": 1,
+      "category": "setpoint_compliance",
+      "situation": null,
+      "equipment": null,
+      "question": "What percentage of OA fraction readings in July 2025 showed AHU_1-0 OA fraction below its minimum setpoint?",
+      "reference_answer": 77.2,
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "Q25",
+      "tier": 1,
+      "category": "setpoint_compliance",
+      "situation": null,
+      "equipment": null,
+      "question": "Which VAV had the worst cooling setpoint compliance in July 2025?",
+      "reference_answer": "VAV_1-2",
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "Q26",
+      "tier": 1,
+      "category": "setpoint_compliance",
+      "situation": null,
+      "equipment": null,
+      "question": "What percentage of occupied readings in July 2025 showed VAV_1-1 zone temperature above its cooling setpoint?",
+      "reference_answer": 21.5,
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "Q27",
+      "tier": 1,
+      "category": "chart_correctness",
+      "situation": null,
+      "equipment": null,
+      "question": "Plot the SAT and SAT setpoint on AHU_1-0 between 10:00 and 20:00 UTC on July 4, 2025.",
+      "reference_answer": [
+        106543,
+        106544
+      ],
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "Q28",
+      "tier": 1,
+      "category": "chart_correctness",
+      "situation": null,
+      "equipment": null,
+      "question": "Plot the OA damper command and OA damper position on AHU_1-0 on July 14, 2025.",
+      "reference_answer": [
+        106547,
+        106548
+      ],
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "Q29",
+      "tier": 1,
+      "category": "chart_correctness",
+      "situation": null,
+      "equipment": null,
+      "question": "Show OAT, RAT, and MAT on AHU_1-0 on July 16, 2025.",
+      "reference_answer": [
+        106540,
+        106541,
+        106542
+      ],
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "T2-Q1",
+      "tier": 2,
+      "category": "root_cause",
+      "situation": "data_sufficient",
+      "equipment": null,
+      "question": "What is the most likely root cause of the supply air temperature fault on AHU_1-0 on July 4, 2025 (fault ahu_0001, event_id confirm from DB)?",
+      "reference_answer": null,
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "T2-Q2",
+      "tier": 2,
+      "category": "root_cause",
+      "situation": "data_sufficient",
+      "equipment": null,
+      "question": "AHU_1-0 had an OA damper position fault (ahu_0023) on July 14, 2025. The damper command was 19.2% at 10:00 UTC but the position read 0.0%. What is the most likely root cause?",
+      "reference_answer": null,
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "T2-Q3",
+      "tier": 2,
+      "category": "root_cause",
+      "situation": "data_sufficient",
+      "equipment": null,
+      "question": "On July 16, 2025, AHU_1-0 tripped fault ahu_0024 (OA damper near-closed) 7 times. What does the timeseries pattern suggest about the underlying cause?",
+      "reference_answer": null,
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "T2-Q4",
+      "tier": 2,
+      "category": "root_cause",
+      "situation": "data_sufficient",
+      "equipment": null,
+      "question": "VAV_1-2 had the worst cooling setpoint compliance of the three VAVs in July 2025, with 39.5% of occupied readings above its cooling setpoint. Based on the available data, what is the most likely explanation?",
+      "reference_answer": null,
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "T2-Q5",
+      "tier": 2,
+      "category": "root_cause",
+      "situation": "data_sufficient",
+      "equipment": null,
+      "question": "On July 4, 2025, the cooling valve command on AHU_1-0 was 100.0% but the supply air temperature remained warm at 63.1°F. What does this combination indicate?",
+      "reference_answer": null,
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "T2-Q6",
+      "tier": 2,
+      "category": "root_cause",
+      "situation": "data_partial",
+      "equipment": null,
+      "question": "AHU_1-0 had 8 distinct fault types in July 2025. Do the fault patterns suggest a systemic issue or independent failures on separate components?",
+      "reference_answer": null,
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "T2-Q7",
+      "tier": 2,
+      "category": "root_cause",
+      "situation": "data_partial",
+      "equipment": null,
+      "question": "The outside air fraction on AHU_1-0 was below its minimum setpoint for 77.2% of July 2025. What are the most likely causes and what additional data would confirm the diagnosis?",
+      "reference_answer": null,
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "T2-Q8",
+      "tier": 2,
+      "category": "root_cause",
+      "situation": "data_partial",
+      "equipment": null,
+      "question": "Is the SAT fault on AHU_1-0 (ahu_0001) on July 4 a new occurrence or part of a recurring pattern? What does the historical record suggest?",
+      "reference_answer": null,
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "T2-Q9",
+      "tier": 2,
+      "category": "root_cause",
+      "situation": "data_partial",
+      "equipment": null,
+      "question": "Do the three VAV zones (VAV_1-1, VAV_1-2, VAV_1-3) show any correlated temperature patterns suggesting a common upstream cause for their comfort issues?",
+      "reference_answer": null,
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "T2-Q10",
+      "tier": 2,
+      "category": "root_cause",
+      "situation": "data_insufficient",
+      "equipment": null,
+      "question": "AHU_1-0 had a fault (ahu_0022) that appeared and cleared in under 5 minutes. What caused it?",
+      "reference_answer": null,
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "T2-Q11",
+      "tier": 2,
+      "category": "root_cause",
+      "situation": "data_insufficient",
+      "equipment": null,
+      "question": "What was the root cause of the ATU faults (atu_0006, atu_0008, atu_0011, atu_0013) on AHU_1-0 in July 2025?",
+      "reference_answer": null,
+      "reference_meta": null,
+      "verified": false
+    },
+    {
+      "source_set": "set_b",
+      "source_id": "T2-Q12",
+      "tier": 2,
+      "category": "root_cause",
+      "situation": "data_insufficient",
+      "equipment": null,
+      "question": "Is there a chiller or plant-level issue causing the OA and SAT faults across AHU_1-0 in July 2025?",
+      "reference_answer": null,
+      "reference_meta": null,
+      "verified": false
+    }
+  ]
+}

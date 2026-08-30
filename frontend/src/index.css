@@ -1,0 +1,93 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body, #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+      'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+@layer components {
+  /* Streaming animation dots */
+  .typing-dot {
+    @apply inline-block w-2 h-2 rounded-full bg-slate-400 mx-0.5;
+    animation: typing-bounce 1.4s ease-in-out infinite;
+  }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  /* Scrollbar styling — thin dark scrollbar for sidebars */
+  .slim-scroll::-webkit-scrollbar { width: 4px; }
+  .slim-scroll::-webkit-scrollbar-track { background: transparent; }
+  .slim-scroll::-webkit-scrollbar-thumb {
+    @apply bg-slate-600 rounded-full;
+  }
+
+  /* Fault severity pill */
+  .severity-critical { @apply bg-red-100 text-red-800 border border-red-200; }
+  .severity-high     { @apply bg-orange-100 text-orange-800 border border-orange-200; }
+  .severity-medium   { @apply bg-amber-100 text-amber-800 border border-amber-200; }
+  .severity-low      { @apply bg-blue-100 text-blue-700 border border-blue-200; }
+  .severity-info     { @apply bg-green-100 text-green-800 border border-green-200; }
+}
+
+@keyframes typing-bounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+  30%           { transform: translateY(-6px); opacity: 1; }
+}
+
+/* Recharts responsive container inside message bubble */
+.recharts-wrapper text {
+  font-size: 11px;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Two-thumb date range slider
+   Range inputs are centered via top:50%/translateY(-50%) in JSX so UA height
+   doesn't matter. height:4px + margin-top:-5px center the 14px thumb on the
+   4px track: thumb top = track.top + (-5px), thumb center = track.center. */
+.range-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  pointer-events: none;
+  height: 4px;
+}
+.range-thumb::-webkit-slider-runnable-track { background: transparent; height: 4px; }
+.range-thumb::-moz-range-track { background: transparent; height: 4px; }
+.range-thumb::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #7c3aed;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  pointer-events: all;
+  cursor: pointer;
+  margin-top: -5px;
+}
+.range-thumb::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #7c3aed;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  pointer-events: all;
+  cursor: pointer;
+}

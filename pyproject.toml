@@ -1,0 +1,59 @@
+[project]
+name = "building-diagnostics"
+version = "0.1.0"
+description = "Reusable RAG assistant for building management system diagnostics"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+
+dependencies = [
+    # ── Core / config ──
+    "python-dotenv>=1.0.1",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.5",
+    # ── RDS (PostgreSQL, SELECT-only, SSL) ──
+    "psycopg2-binary>=2.9.9",
+    "SQLAlchemy>=2.0.35",
+    "sshtunnel>=0.4.0",          # fallback in-process SSH tunnel for bare scripts
+    # ── Vector store ──
+    "qdrant-client>=1.11",
+    # ── Embeddings (all-MiniLM-L6-v2, 384-dim, local CPU) ──
+    # fastembed = ONNX runtime, no torch. Same model + dim as sentence-transformers.
+    "fastembed>=0.4",
+    # ── RAG orchestration (wired in at the retrieval stage, W4) ──
+    "llama-index>=0.11",
+    "llama-index-vector-stores-qdrant>=0.3",
+    "llama-index-embeddings-fastembed>=0.2",   # torch-free embeddings for LlamaIndex
+    "llama-index-llms-anthropic>=0.3",
+    # ── LLM ──
+    "anthropic>=0.39",
+    # ── Backend API (endpoints land W4+) ──
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.31",
+    "sse-starlette>=2.1",
+    # ── Reporting (W7+) ──
+    "weasyprint>=62",
+    "google-genai>=0.8",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.6.9",
+    "pytest>=8.3",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["backend/building_diagnostics"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

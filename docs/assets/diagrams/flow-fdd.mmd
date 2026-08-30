@@ -1,0 +1,12 @@
+flowchart TD
+    A["FDD question"] --> SEL["select fault equipment<br/>(RDS: fault_events)"]
+    SEL -->|no fault| FB["semantic fallback (Qdrant)<br/>→ INSUFFICIENT"]
+    SEL --> DOCS["fetch fault_context doc<br/>(Qdrant, by fault_id)"]
+    DOCS --> CORR["multi-point correlator<br/>(RDS: readings in window)<br/>which point deviated FIRST"]
+    CORR --> XE{"2nd equipment<br/>mentioned?"}
+    XE -->|yes| XEC["cross-equipment context<br/>upstream unit's sustained mean<br/>vs setpoint per event"]
+    XE -->|no| SUP
+    XEC --> SUP["supplementary window stats<br/>(RDS) for grounding"]
+    SUP --> GEN["Sonnet 4.6 · structured 5-step<br/>timeseries → first-deviation →<br/>root causes → checks → gaps"]
+    GEN --> GUARD["hallucination guard"]
+    GUARD --> OUT["cited diagnosis (+ chart)"]

@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant UI as Frontend
+    participant API as /chat/stream
+    participant G as generate_stream
+    participant LLM as Sonnet/Haiku
+    UI->>API: question
+    API->>API: retrieve() (route, RDS, Qdrant, correlator)
+    API->>G: generate_stream(result)
+    LLM-->>G: section / token deltas
+    G-->>UI: SSE tokens (first paint ~11-15s FDD)
+    G->>G: guard on completion
+    opt ungrounded first pass
+        G-->>UI: replace (verified answer)
+    end
+    API->>API: build_chart() AFTER stream
+    API-->>UI: done (chart, timings)

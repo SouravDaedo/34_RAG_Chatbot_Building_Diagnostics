@@ -1,0 +1,13 @@
+flowchart TD
+    Q["Question"] --> RT["Router.route()<br/>rules-first: equipment, metric,<br/>time, fault-phrase, chart<br/>→ Intent + confidence"]
+    RT -->|low confidence| RW["Gemini rewrite → re-route"]
+    RT --> DISP{"dispatch by Intent"}
+    RW --> DISP
+    DISP --> PATHS["one of 6 paths<br/>point_value · stats · setpoint<br/>fault_lookup · fdd · equipment_info"]
+    PATHS --> RES["RetrievalResult<br/>sufficiency · citations · grounded_values"]
+    RES -->|DECLINE| IDK["structured 'I don't know'<br/>(no LLM call)"]
+    RES -->|sufficient| LLM["LLM generate<br/>FDD → Sonnet 4.6 structured<br/>other → Haiku 4.5 prose"]
+    LLM --> GUARD["hallucination guard<br/>every number vs grounded_values"]
+    GUARD -->|ungrounded| RETRY["strict regenerate once"]
+    GUARD -->|clean| RESP["Answer + citations + chart"]
+    RETRY --> RESP
