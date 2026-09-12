@@ -21,6 +21,7 @@ frontend/dist/
 # Runtime artifacts
 evaluation/results/
 logs/
+data/local_property/
 *.db
 *.sqlite
 *.sqlite3

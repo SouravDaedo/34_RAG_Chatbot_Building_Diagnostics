@@ -18,22 +18,34 @@ and PDF reporting.
 ## Configure
 
 Requirements: Docker Desktop and, for local Python development, Python 3.11 with
-[uv](https://docs.astral.sh/uv/).
+[uv](https://docs.astral.sh/uv/) (fast Python package runner used instead of bare
+`pip` / `venv`).
+
+Install `uv` if needed:
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+Then from the repo root:
 
 ```bash
 cp config/.env.example config/.env
+uv sync
+```
+
+`uv sync` creates `.venv` from `uv.lock`. Use `uv run …` to execute scripts with
+those dependencies, for example:
+
+```bash
+uv run python scripts/test_connections.py
+uv run pytest
 ```
 
 Fill in the PostgreSQL, SSH tunnel (if needed), and model-provider values in
 `config/.env`. The template contains no working credentials. To use a different
 building, update the database connection and adapt the schema queries and point-name
 mapping described under [Customize for another building](#customize-for-another-building).
-
-For host-side development:
-
-```bash
-uv sync
-```
 
 ## Run
 
@@ -63,6 +75,69 @@ Health check:
 
 ```bash
 curl -s http://localhost:8000/health
+```
+
+## Local property database (optional)
+
+To run without the RDS bastion tunnel, export one property into a local Postgres
+container (~2 weeks of timeseries for the sample building is typically well under
+500 MB). Export needs the SSH tunnel and RDS settings in `config/.env`
+(`localhost:5432`); import uses Docker on `localhost:5433`.
+
+What each step does:
+
+| Command | Purpose |
+|---------|---------|
+| `export_property_local.py --list-properties` | Connects to RDS and prints each property’s UUID, name (`user_defined_name`), group, and equipment count. |
+| `export_property_local.py --property-id <uuid>` | Downloads that property’s equipment, topics, faults, tags, and time-bounded `data` rows into `data/local_property/` (CSV + manifest). Aborts if estimated size exceeds `--max-mb` (default 500). |
+| `docker compose --profile local up -d local-db` | Starts a local Postgres 16 container on `localhost:5433` (user/password `bas_local`, database `bas_data`). |
+| `import_property_local.py` | Creates tables from the export manifest and loads the CSV dump into that local Postgres. |
+| `test_connections.py` | Pings Postgres and Qdrant using current `config/.env` — confirms the app can reach the DB you pointed it at. |
+
+With `uv`:
+
+```bash
+# 1) Download one property from RDS (tunnel must be up)
+uv run python scripts/export_property_local.py --list-properties
+uv run python scripts/export_property_local.py --property-id <uuid>
+# optional: --from YYYY-MM-DD --to YYYY-MM-DD --max-mb 500
+
+# 2) Start local Postgres and load the dump
+docker compose --profile local up -d local-db
+uv run python scripts/import_property_local.py
+
+# 3) Point the app at local DB (see config/.env.local.example)
+#    DB_HOST=localhost  DB_PORT=5433  DB_USER=bas_local
+#    DB_PASSWORD=bas_local  DB_SSLMODE=disable
+uv run python scripts/test_connections.py
+```
+
+Or with an activated Conda / venv (after `pip install -e .`):
+
+```bash
+# List property UUIDs on RDS
+python scripts/export_property_local.py --list-properties
+
+# Download one property → data/local_property/
+python scripts/export_property_local.py --property-id <uuid>
+
+# Start empty local Postgres on port 5433
+docker compose --profile local up -d local-db
+
+# Load the dump into local Postgres
+python scripts/import_property_local.py
+
+# After switching DB_* to localhost:5433 — verify connectivity
+python scripts/test_connections.py
+```
+
+After step 3 you can stop the SSH tunnel. Re-run Qdrant ingestion against the
+local DB if needed:
+
+```bash
+uv run python pipeline/run.py
+# or: python pipeline/run.py
+# or: docker compose --env-file config/.env run --rm backend python pipeline/run.py
 ```
 
 ## Evaluate

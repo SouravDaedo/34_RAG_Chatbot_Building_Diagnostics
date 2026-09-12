@@ -135,9 +135,38 @@ services:
     networks:
       - building_diagnostics_net
 
+  # ── Local property Postgres (optional) ──────────────────────────────────────
+  # Hosts a single-property subset exported from RDS so the app can run without
+  # the bastion tunnel. Export first (scripts/export_property_local.py), then:
+  #   docker compose --profile local up -d local-db
+  #   uv run python scripts/import_property_local.py
+  # Point config at localhost:5433 (see config/.env.local.example). Port 5433
+  # avoids clashing with a host SSH tunnel on 5432.
+  local-db:
+    image: postgres:16
+    container_name: building_diagnostics_local_db
+    profiles: ["local"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5433:5432"
+    environment:
+      POSTGRES_USER: bas_local
+      POSTGRES_PASSWORD: bas_local
+      POSTGRES_DB: bas_data
+    volumes:
+      - local_bas_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bas_local -d bas_data"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - building_diagnostics_net
+
 volumes:
   qdrant_data:
   building_diagnostics_model_cache:   # fastembed/HuggingFace model cache for the dev container
+  local_bas_data:                     # single-property local Postgres (profile: local)
 
 networks:
   building_diagnostics_net:
