@@ -92,6 +92,7 @@ What each step does:
 | `export_property_local.py --property-id <uuid>` | Downloads that property’s equipment, topics, faults, tags, and time-bounded `data` rows into `data/local_property/` (CSV + manifest). Aborts if estimated size exceeds `--max-mb` (default 500). |
 | `docker compose --profile local up -d local-db` | Starts a local Postgres 16 container on `localhost:5433` (user/password `bas_local`, database `bas_data`). |
 | `import_property_local.py` | Creates tables from the export manifest and loads the CSV dump into that local Postgres. |
+| `sync_local_db_to_csv.py` | Writes local-db (including any new tables / pgAdmin edits) back into `data/local_property/` CSVs + `manifest.json`. |
 | `test_connections.py` | Pings Postgres and Qdrant using current `config/.env` — confirms the app can reach the DB you pointed it at. |
 
 With `uv`:
@@ -110,6 +111,9 @@ uv run python scripts/import_property_local.py
 #    DB_HOST=localhost  DB_PORT=5433  DB_USER=bas_local
 #    DB_PASSWORD=bas_local  DB_SSLMODE=disable
 uv run python scripts/test_connections.py
+
+# 4) After editing local-db (pgAdmin / SQL) — push DB → CSVs + manifest
+uv run python scripts/sync_local_db_to_csv.py
 ```
 
 Or with an activated Conda / venv (after `pip install -e .`):
@@ -129,7 +133,42 @@ python scripts/import_property_local.py
 
 # After switching DB_* to localhost:5433 — verify connectivity
 python scripts/test_connections.py
+
+# After editing local-db in pgAdmin (rows or new tables) — refresh CSVs + manifest
+python scripts/sync_local_db_to_csv.py
 ```
+
+### Syncing local-db back to CSVs
+
+`scripts/sync_local_db_to_csv.py` is the reverse of import: it reads the running
+**local-db** on `localhost:5433` and overwrites `data/local_property/*.csv` plus
+`manifest.json`.
+
+Use it when you have changed local Postgres (edit rows, add columns, or create
+new tables in pgAdmin) and want the on-disk dump to match so you can share the
+folder or re-import later.
+
+```bash
+docker compose --profile local up -d local-db
+python scripts/sync_local_db_to_csv.py
+# or: uv run python scripts/sync_local_db_to_csv.py
+```
+
+What it does:
+
+- Exports **every** public base table (known app tables first, then any extras you added)
+- Rebuilds each table’s `CREATE TABLE` SQL and primary keys in the manifest
+- Removes stale CSVs for tables that no longer exist (unless `--keep-stale-csvs`)
+- Does **not** talk to RDS; does **not** change the Docker volume by itself
+
+Round-trip:
+
+```text
+RDS export → import → edit in pgAdmin → sync_local_db_to_csv → import (optional reload)
+```
+
+Note: new tables are preserved in the dump/import loop, but the chat agent only
+queries them if you also update application code (e.g. `queries.py`).
 
 After step 3 you can stop the SSH tunnel. Re-run Qdrant ingestion against the
 local DB if needed:
