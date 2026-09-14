@@ -89,6 +89,7 @@ def test_chat_contract(monkeypatch):
     # Qdrant-backed citation carries its relevance score; RDS-row citation → None
     assert body["citation_scores"] == {"point:1": 0.91, "topic:1": None}
     assert isinstance(body["elapsed_ms"], int)
+    assert body["chart_offer"] is False
 
 
 def test_no_chart_attached_to_decline(monkeypatch):
@@ -106,6 +107,125 @@ def test_no_chart_attached_to_decline(monkeypatch):
     body = client.post("/chat", json={"question": "q"}).json()
     assert body["sufficiency"] == "decline"
     assert body["chart"] is None
+    assert body["chart_offer"] is False
+
+
+def _fdd_retrieval(*, wants_chart=False):
+    return RetrievalResult(
+        question="Why was the SAT on AHU_1-0 62°F at 09:58 on 2 July 2025?",
+        path=Intent.FDD_FAULT_EXPLAIN,
+        sufficiency=Sufficiency.SUGGESTIVE,
+        params={
+            "equipment_id": 104,
+            "equipment_name": "AHU_1-0",
+            "wants_chart": wants_chart,
+            "sensor_window": {
+                "start": "2025-07-02T07:58:00+00:00",
+                "end": "2025-07-02T11:58:00+00:00",
+                "topic_ids": [1, 2],
+                "stats": [],
+            },
+        },
+        citations=["topic:1"],
+    )
+
+
+def _fdd_generation(answer="SAT was low because the CHW valve hunted."):
+    return GenerationResult(
+        answer=answer,
+        intent=Intent.FDD_FAULT_EXPLAIN,
+        sufficiency=Sufficiency.SUGGESTIVE,
+        citations=["topic:1"],
+        model="test-model",
+    )
+
+
+def _offer_history():
+    from building_diagnostics.chat_followup import CHART_OFFER
+
+    return [
+        {
+            "role": "user",
+            "content": "Why was the SAT on AHU_1-0 62°F at 09:58 on 2 July 2025?",
+        },
+        {
+            "role": "assistant",
+            "content": f"SAT was low because the CHW valve hunted.\n\n{CHART_OFFER}",
+        },
+    ]
+
+
+def test_fdd_why_offers_chart_without_plotting(monkeypatch):
+    _force_replay_mode(monkeypatch)
+    monkeypatch.setattr(ret_engine, "retrieve", lambda q: _fdd_retrieval())
+    monkeypatch.setattr(gen_engine, "generate", lambda r, **kw: _fdd_generation())
+    monkeypatch.setattr(charts, "build_chart", lambda r: None)
+    from building_diagnostics.chat_followup import CHART_OFFER
+
+    body = client.post(
+        "/chat",
+        json={"question": "Why was the SAT on AHU_1-0 62°F at 09:58 on 2 July 2025?"},
+    ).json()
+    assert body["chart_offer"] is True
+    assert CHART_OFFER in body["answer"]
+    assert body["chart"] is None
+
+
+def test_fdd_why_skips_offer_when_already_asked_to_plot(monkeypatch):
+    _force_replay_mode(monkeypatch)
+    chart = {"chart_type": "multiline", "series": []}
+    monkeypatch.setattr(ret_engine, "retrieve", lambda q: _fdd_retrieval(wants_chart=True))
+    monkeypatch.setattr(gen_engine, "generate", lambda r, **kw: _fdd_generation())
+    monkeypatch.setattr(charts, "build_chart", lambda r: chart)
+    from building_diagnostics.chat_followup import CHART_OFFER
+
+    body = client.post(
+        "/chat",
+        json={"question": "Plot why the SAT on AHU_1-0 was 62°F at 09:58 on 2 July 2025"},
+    ).json()
+    assert body["chart_offer"] is False
+    assert CHART_OFFER not in body["answer"]
+    assert body["chart"] == chart
+
+
+def test_chart_offer_no_skips_graphs(monkeypatch):
+    _force_replay_mode(monkeypatch)
+
+    def _boom(q):
+        raise AssertionError("decline of graphs must not re-retrieve")
+
+    monkeypatch.setattr(ret_engine, "retrieve", _boom)
+    body = client.post(
+        "/chat",
+        json={"question": "no", "history": _offer_history()},
+    ).json()
+    assert body["answer"] == "Okay — I will skip the graphs."
+    assert body["chart"] is None
+    assert body["chart_offer"] is False
+    assert "chart_offer_declined" in body["notes"]
+
+
+def test_chart_offer_yes_plots_all_sensors(monkeypatch):
+    _force_replay_mode(monkeypatch)
+    chart = {"chart_type": "multiline", "series": [{"name": "SAT"}]}
+
+    def _retrieve(q):
+        assert "Why was the SAT" in q
+        return _fdd_retrieval()
+
+    monkeypatch.setattr(ret_engine, "retrieve", _retrieve)
+    monkeypatch.setattr(
+        charts,
+        "build_chart",
+        lambda r: chart if r.params.get("wants_chart") else None,
+    )
+    body = client.post(
+        "/chat",
+        json={"question": "yes", "history": _offer_history()},
+    ).json()
+    assert "sensor traces" in body["answer"]
+    assert body["chart"] == chart
+    assert body["chart_offer"] is False
 
 
 # ── /chat/stream ──────────────────────────────────────────────────────────────

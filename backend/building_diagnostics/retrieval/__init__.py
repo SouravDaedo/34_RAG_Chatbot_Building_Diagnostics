@@ -13,6 +13,7 @@ from building_diagnostics.retrieval.result import (
     RetrievedDoc,
     Source,
     Sufficiency,
+    merge_attachment,
 )
 from building_diagnostics.retrieval.router import QueryParams, RouteDecision, Router
 
@@ -37,4 +38,5 @@ __all__ = [
     "QueryParams",
     "Engine",
     "retrieve",
+    "merge_attachment",
 ]

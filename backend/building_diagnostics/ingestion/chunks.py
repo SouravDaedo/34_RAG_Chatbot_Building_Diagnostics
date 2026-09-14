@@ -5,7 +5,7 @@ topic_id) so each Qdrant document links back to PostgreSQL. Qdrant is a derived
 cache; these IDs are how precise lookups are rebuilt at query time.
 
 Point ids are deterministic UUID5s so re-running ingestion upserts (never
-duplicates) and the three doc types can never collide in one collection.
+duplicates) and the remaining doc types can never collide in one collection.
 """
 
 from __future__ import annotations
@@ -332,33 +332,3 @@ def fault_guidance_chunk(info: dict[str, Any]) -> Chunk:
         },
     )
 
-
-def timeseries_summary_chunk(summary: dict[str, Any], point: dict[str, Any]) -> Chunk:
-    """One daily min/max/mean/std summary for a point."""
-    dis = point["dis"]
-    unit = point.get("unit") or ""
-    day = summary["day"]
-    desc = point.get("description") or dis
-    text = (
-        f"{point.get('equipment_name', '')} {desc} ({dis}, topic_id={point['topic_id']}) "
-        f"on {day:%Y-%m-%d}: min {summary['min_value']}, max {summary['max_value']}, "
-        f"mean {summary['mean_value']}, std {summary['std_value']} {unit} "
-        f"(over {summary['n']} readings)."
-    ).replace("  ", " ")
-    return Chunk(
-        id=_uid(f"ts:{point['topic_id']}:{day:%Y%m%d}"),
-        text=text,
-        payload={
-            "doc_type": "ts_summary",
-            "topic_id": point["topic_id"],
-            "equipment_id": point.get("equipment_id"),
-            "dis": dis,
-            "unit": point.get("unit"),
-            "day": f"{day:%Y-%m-%d}",
-            "min": float(summary["min_value"]) if summary["min_value"] is not None else None,
-            "max": float(summary["max_value"]) if summary["max_value"] is not None else None,
-            "mean": float(summary["mean_value"]) if summary["mean_value"] is not None else None,
-            "std": float(summary["std_value"]) if summary["std_value"] is not None else None,
-            "n": summary["n"],
-        },
-    )

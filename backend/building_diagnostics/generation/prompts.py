@@ -319,6 +319,28 @@ def _correlation_block(correlation: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def _sensor_window_block(sw: dict | None) -> str:
+    """All-point window stats attached to an FDD 'why at this time' question."""
+    if not sw or not sw.get("stats"):
+        return ""
+    start, end = sw.get("start") or "", sw.get("end") or ""
+    lines = [
+        "\n--- All sensors on this unit (window stats) ---",
+        f"  period: {start} → {end}",
+    ]
+    for s in sw["stats"]:
+        unit = f" {s['unit']}" if s.get("unit") else ""
+        lines.append(
+            f"  {s.get('dis', s.get('topic_id'))}: "
+            f"min={_fmt(s.get('min_value'))} "
+            f"max={_fmt(s.get('max_value'))} "
+            f"mean={_fmt(s.get('mean_value'))} "
+            f"std={_fmt(s.get('std_value'))} "
+            f"last={_fmt(s.get('last_value'))}{unit} (n={s.get('n', 0)})"
+        )
+    return "\n".join(lines)
+
+
 def _window_stats_block(
     window_stats: list[dict],
     dis_by_id: dict[int, tuple[str, str]],
@@ -444,9 +466,31 @@ def _context_block(
         cross = _cross_equipment_block(result.params.get("cross_equipment", []))
         if cross:
             parts.append(cross)
+        sw = _sensor_window_block(result.params.get("sensor_window"))
+        if sw:
+            parts.append(sw)
         return "\n".join(parts)
 
     return "--- No structured data available ---"
+
+
+def _attachment_block(result: RetrievalResult) -> str:
+    """Facts from leftover cues (primary + attachment routing)."""
+    blocks = result.params.get("attachment_data") or []
+    if not blocks:
+        return ""
+    lines = ["\n--- Additional facts the user also asked for ---"]
+    for block in blocks:
+        lines.append(f"  [{block.get('intent', '?')}]")
+        grounded = block.get("grounded") or []
+        if not grounded:
+            if block.get("sufficiency") == "decline":
+                lines.append("    (not found)")
+            continue
+        for g in grounded:
+            unit = f" {g['unit']}" if g.get("unit") else ""
+            lines.append(f"    {g['label']}: {g['value']}{unit}")
+    return "\n".join(lines)
 
 
 def _intent_instruction(result: RetrievalResult) -> str:
@@ -498,6 +542,18 @@ def _intent_instruction(result: RetrievalResult) -> str:
                 "Note: fault context documents were not retrieved — base your answer on "
                 "the fault event data and correlator only. Hedge uncertainty explicitly.\n\n"
             )
+        if result.params.get("sensor_window") and result.params.get("wants_chart"):
+            prefix += (
+                "A time-series chart of every sensor on this unit is shown next to "
+                "your reply. Use the All sensors window-stats table (and the named "
+                "instant reading if present) as evidence. Do not invent traces.\n\n"
+            )
+        elif result.params.get("sensor_window"):
+            prefix += (
+                "Window stats for every sensor on this unit are in RETRIEVED DATA. "
+                "Do not say you plotted a chart — the user will be asked if they "
+                "want graphs after this answer.\n\n"
+            )
         return prefix + _FDD_INSTRUCTION
 
     if intent == Intent.FAULT_LOOKUP:
@@ -536,6 +592,30 @@ def _intent_instruction(result: RetrievalResult) -> str:
     return "Answer the question using only the retrieved data."
 
 
+def _attachment_instruction(result: RetrievalResult) -> str:
+    names = result.params.get("attachments") or []
+    if not names:
+        return ""
+    if names == ["sensor_window"] or set(names) <= {"sensor_window", "point_value"}:
+        if result.params.get("wants_chart"):
+            return (
+                "\n\nUse the All sensors table and the instant reading (if present) "
+                "as evidence for why the named value occurred. A chart of those "
+                "traces is already shown. Do not invent series."
+            )
+        return (
+            "\n\nUse the All sensors table and the instant reading (if present) "
+            "as evidence for why the named value occurred. Do not say you "
+            "plotted a chart. Do not invent series."
+        )
+    listed = ", ".join(names)
+    return (
+        f"\n\nThe user also asked for: {listed}. State those values from the "
+        "Additional facts section using only the numbers shown there. "
+        "Do not start a second diagnosis."
+    )
+
+
 # ── public API ────────────────────────────────────────────────────────────────
 
 def build(
@@ -546,7 +626,10 @@ def build(
 ) -> tuple[str, str]:
     """Return (system_prompt, user_prompt) for a first-pass generation."""
     context = _context_block(result, window_stats or [], dis_by_id or {})
-    instruction = _intent_instruction(result)
+    attached = _attachment_block(result)
+    if attached:
+        context = f"{context}\n{attached}"
+    instruction = _intent_instruction(result) + _attachment_instruction(result)
     # For chart requests the app renders the plot; handing the model the literal
     # "Plot X" question makes weaker models refuse ("I cannot plot"). Reframe it as a
     # caption task so the question's verb never triggers a refusal.

@@ -22,7 +22,7 @@
 - Columns: `ts timestamptz`, `topic_id int`, `value_string text`.
 - **Never scan unfiltered.** Always `WHERE topic_id IN (...) AND ts BETWEEN ... AND ...`.
 - `value_string` is **TEXT** — cast for maths: `value_string::numeric` (guard against non-numeric / nulls).
-- Daily-summary ingestion over *all* topics × *all* history is infeasible — scope to FDD-relevant topics and bounded windows. (Verify an index on `data(topic_id, ts)` exists — almost certainly the VOLTTRON PK.)
+- Daily-summary chunks are not ingested. Fault-window stats come from query-time SQL (`window_summaries`) over FDD-relevant topics and bounded windows. Never scan `data` unfiltered. (Verify an index on `data(topic_id, ts)` exists — almost certainly the VOLTTRON PK.)
 - `aggregate_topics` (agg_topic_id, agg_topic_name, agg_type, agg_time_period) hints at a VOLTTRON aggregate historian — **check if it's populated**; if so, pre-aggregated rollups could replace expensive `data` scans.
 
 ## topics — the point catalogue (~61.8k rows)

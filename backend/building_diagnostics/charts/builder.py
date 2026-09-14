@@ -43,7 +43,11 @@ def build_chart(result: RetrievalResult) -> dict[str, Any] | None:
     # Fault window: window and points come from the fault event and
     # correlator, not from an explicit chart request.
     if result.path == Intent.FDD_FAULT_EXPLAIN:
-        return _build_fdd_chart(result)
+        if result.params.get("sensor_window") and result.params.get("wants_chart"):
+            return _build_sensor_window_chart(result)
+        if result.rds_rows and result.params.get("wants_chart"):
+            return _build_fdd_chart(result)
+        return None
 
     params = result.params
     equipment_id = params.get("equipment_id")
@@ -141,10 +145,12 @@ def _should_build(result: RetrievalResult) -> bool:
     if result.sufficiency == Sufficiency.DECLINE:
         return False
 
-    # FDD gets a chart whenever a fault event was found — the window and points are
-    # derived from the event + correlator, so no explicit `wants_chart` is needed.
+    # FDD charts wait for an explicit yes (or a question that already asked
+    # to plot). Window and points come from the fault event / sensor window.
     if result.path == Intent.FDD_FAULT_EXPLAIN:
-        return bool(result.rds_rows)
+        return bool(result.params.get("wants_chart")) and (
+            bool(result.rds_rows) or bool(result.params.get("sensor_window"))
+        )
 
     if result.path not in (Intent.POINT_VALUE, Intent.STATS, Intent.SETPOINT_COMPLIANCE):
         return False
@@ -154,6 +160,30 @@ def _should_build(result: RetrievalResult) -> bool:
     if not params.get("wants_chart"):
         return False
     return bool(params.get("start") and params.get("end"))
+
+
+def _build_sensor_window_chart(result: RetrievalResult) -> dict[str, Any] | None:
+    """Plot every point on the unit over the FDD sensor-window attachment."""
+    equipment_id = result.params.get("equipment_id")
+    sw = result.params.get("sensor_window") or {}
+    if not equipment_id or not sw.get("topic_ids"):
+        return None
+    start, end = _parse_window(sw) if sw.get("start") else _parse_window(result.params)
+    if not start or not end:
+        return None
+    try:
+        topic_rows = queries.topics_for_equipment(equipment_id)
+    except Exception:
+        return None
+    want = set(sw["topic_ids"])
+    topics = [
+        ResolvedTopic(topic_id=t["topic_id"], dis=str(t["dis"]), unit=t.get("unit"))
+        for t in topic_rows
+        if t["topic_id"] in want
+    ]
+    if not topics:
+        return None
+    return _assemble_payload(equipment_id, topics, start, end)
 
 
 def _fdd_topics(result: RetrievalResult, equipment_id: int) -> list[ResolvedTopic]:

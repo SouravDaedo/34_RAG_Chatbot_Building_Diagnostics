@@ -36,6 +36,9 @@ class Settings(BaseSettings):
     )
 
     # ── Embeddings ──
+    # Default: all-MiniLM-L6-v2 (384). Stronger option if ranking is still weak:
+    # EMBEDDING_MODEL=BAAI/bge-base-en-v1.5 + EMBEDDING_DIM=768, then re-ingest
+    # into a new QDRANT_COLLECTION (vectors are not compatible across models).
     embedding_model: str = Field(default="all-MiniLM-L6-v2", alias="EMBEDDING_MODEL")
     embedding_dim: int = Field(default=384, alias="EMBEDDING_DIM")
 

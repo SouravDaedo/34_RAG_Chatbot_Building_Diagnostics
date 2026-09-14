@@ -15,6 +15,7 @@ SQL or a weak semantic hit → `Sufficiency.DECLINE`.
 from __future__ import annotations
 
 import re
+from datetime import timedelta
 
 from building_diagnostics.db import queries
 from building_diagnostics.retrieval import search
@@ -58,6 +59,8 @@ def _params_dict(d: RouteDecision) -> dict:
         "aggregation": p.aggregation,
         "wants_chart": p.wants_chart,
         "floor": p.floor,
+        "attachments": list(p.extra.get("attachments") or []),
+        "candidate_intents": list(p.extra.get("candidate_intents") or []),
     }
 
 
@@ -383,6 +386,108 @@ def fdd_fault_explain(d: RouteDecision) -> RetrievalResult:
         # An upstream/downstream causation question is inherently partial — the data
         # supports a hedged assessment, never a sole-cause verdict.
         r.sufficiency = Sufficiency.SUGGESTIVE
+    return r
+
+
+SENSOR_WINDOW_PAD = timedelta(hours=12)
+
+
+def equipment_sensor_window(d: RouteDecision) -> RetrievalResult:
+    """All points on the named unit over a padded window, plus the exact reading.
+
+    Used as an FDD attachment when the user asks *why* a value occurred at a
+    time. The window is ±12h around the named instant. Raw historian rows are
+    not stuffed into the prompt (too many tokens); the LLM gets per-point
+    min/max/mean/std/last. The UI plots every series (LTTB-downsampled) only
+    after the user accepts the chart offer.
+    """
+    p = d.params
+    r = _base(d, Intent.FDD_FAULT_EXPLAIN)
+    r.path = Intent.FDD_FAULT_EXPLAIN
+    if not p.equipment_id:
+        return _decline(r, "equipment not in this building")
+
+    if p.exact_ts:
+        start, end = p.exact_ts - SENSOR_WINDOW_PAD, p.exact_ts + SENSOR_WINDOW_PAD
+    elif p.start and p.end:
+        start, end = p.start, p.end
+    else:
+        return _decline(r, "no timestamp or window for sensor context")
+
+    topics = queries.topics_for_equipment(p.equipment_id)
+    if not topics:
+        return _decline(r, "no topics on equipment")
+
+    topic_ids = [t["topic_id"] for t in topics]
+    by_id = {t["topic_id"]: t for t in topics}
+    rows = queries.window_summaries(topic_ids, start, end)
+    if not rows:
+        return _decline(r, "no data in sensor window")
+
+    r.source = Source.RDS_SQL
+    r.params["start"] = start.isoformat()
+    r.params["end"] = end.isoformat()
+    stats: list[dict] = []
+    src = f"sensor_window:{p.equipment_id}"
+    for m in rows:
+        t = by_id.get(m["topic_id"], {})
+        dis, unit = t.get("dis") or str(m["topic_id"]), t.get("unit")
+        entry = {
+            "topic_id": m["topic_id"],
+            "dis": dis,
+            "unit": unit,
+            "n": m.get("n"),
+            "min_value": m.get("min_value"),
+            "max_value": m.get("max_value"),
+            "mean_value": m.get("mean_value"),
+            "std_value": m.get("std_value"),
+            "last_value": m.get("last_value"),
+        }
+        stats.append(entry)
+        for stat_key, label in (
+            ("min_value", "min"),
+            ("max_value", "max"),
+            ("mean_value", "mean"),
+            ("std_value", "std"),
+            ("last_value", "last"),
+        ):
+            if m.get(stat_key) is not None:
+                r.add_grounded(f"{dis}.{label}", float(m[stat_key]), unit, src)
+        if m.get("max_value") is not None and m.get("min_value") is not None:
+            r.add_grounded(
+                f"{dis}.range",
+                float(m["max_value"]) - float(m["min_value"]),
+                unit,
+                src,
+            )
+
+    r.params["sensor_window"] = {
+        "start": start.isoformat(),
+        "end": end.isoformat(),
+        "topic_ids": topic_ids,
+        "stats": stats,
+    }
+    r.citations = [f"topic:{tid}" for tid in topic_ids]
+
+    if p.exact_ts and p.metric:
+        rt = resolve_topic(p.equipment_id, p.metric)
+        if rt:
+            r.params["topic_id"] = rt.topic_id
+            r.params["dis"] = rt.dis
+            hit = queries.point_value_at(rt.topic_id, p.exact_ts)
+            if hit:
+                val = float(hit["value"])
+                r.add_grounded(
+                    f"{rt.dis} @ {p.exact_ts:%H:%M}",
+                    val,
+                    rt.unit,
+                    f"topic:{rt.topic_id}",
+                )
+
+    r.sufficiency = Sufficiency.CONCLUSIVE
+    r.notes.append(
+        f"sensor window {start:%H:%M}–{end:%H:%M} UTC, {len(stats)} points"
+    )
     return r
 
 

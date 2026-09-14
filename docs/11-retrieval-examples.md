@@ -6,9 +6,12 @@
 >
 > Run against the re-ingested collection (fastembed `all-MiniLM-L6-v2`, 384-dim) after
 > the decoder reconciliation ([`09`](09-tagging-naming-convention.md)) and the
-> torch→fastembed migration. Collection `building_diagnostics_knowledge_dev`, **1,753 points**
-> (4 equipment + 57 point + 1,596 daily summaries + **15 fault context + 81 fault
-> guidance**). Every hit carries its RDS foreign keys in the payload.
+> torch→fastembed migration. Collection `building_diagnostics_knowledge_dev`.
+> **Daily `ts_summary` chunks are no longer ingested** — the tables below were
+> recorded when the collection still held 1,596 daily summaries (4 equipment +
+> 57 point + **15 fault context + 81 fault guidance**). Every hit carries its
+> RDS foreign keys in the payload. Re-run the script after a purge/re-ingest
+> to refresh the tables.
 
 ## Results (top 3 per query)
 
@@ -101,13 +104,15 @@ docs for `ahu_0001` (SAT Hunting)
 with the matching fault context docs just behind. Each carries `fault_id` (+`equipment_id`)
 back to RDS.
 
-**The known ranking limitation.** Query 1 ("supply air
-temperature") still returns `Ret_airtemp` (return-air) daily summaries rather than the
-`Disc_airtemp` (supply) point. Two effects compound:
-1. The 1,596 near-identical daily-summary chunks **outnumber** the 57 point chunks
-   ~28:1, so summaries dominate the top-k for generic queries.
+**The known ranking limitation (historical).** Query 1 ("supply air
+temperature") returned `Ret_airtemp` (return-air) daily summaries rather than the
+`Disc_airtemp` (supply) point when `ts_summary` docs were still in the
+collection. Two effects compounded:
+1. The 1,596 near-identical daily-summary chunks **outnumbered** the 57 point chunks
+   ~28:1, so summaries dominated the top-k for generic queries. Those docs are
+   no longer ingested.
 2. "supply air temperature" and "return air temperature" are semantically very close,
-   so raw cosine similarity can't separate them.
+   so raw cosine similarity still may not separate the remaining `point` docs.
 
 This is a **retrieval-ranking** problem, not an ingestion problem. The retrieval engine uses
 query classification + `doc_type` filtering (route point-lookups to `point` docs,

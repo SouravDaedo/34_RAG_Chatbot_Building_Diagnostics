@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from building_diagnostics import obs
 from building_diagnostics.retrieval import paths, rewriter
-from building_diagnostics.retrieval.result import Intent, RetrievalResult
+from building_diagnostics.retrieval.result import Intent, RetrievalResult, merge_attachment
 from building_diagnostics.retrieval.router import RouteDecision, Router
 
 _DISPATCH = {
@@ -68,9 +68,34 @@ class Engine:
         else:
             with obs.span(f"path.{decision.intent.value}"):
                 result = handler(decision)
+            _run_attachments(result, decision)
         result.router_confidence = decision.confidence
         result.used_rewriter = used_rewriter
         return result
+
+
+def _attachment_handler(name: str):
+    if name == "sensor_window":
+        return paths.equipment_sensor_window
+    try:
+        return _DISPATCH.get(Intent(name))
+    except ValueError:
+        return None
+
+
+def _run_attachments(result: RetrievalResult, decision: RouteDecision) -> None:
+    """Run leftover cues as extra retrieve-only paths; one generate() still follows."""
+    attachments = list(decision.params.extra.get("attachments") or [])
+    if not attachments:
+        return
+    result.params["attachments"] = list(attachments)
+    for name in attachments:
+        att_handler = _attachment_handler(name)
+        if att_handler is None:
+            continue
+        with obs.span(f"path.attachment.{name}"):
+            extra = att_handler(decision)
+        merge_attachment(result, extra, name)
 
 
 _DEFAULT: Engine | None = None

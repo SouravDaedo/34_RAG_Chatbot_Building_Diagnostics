@@ -496,7 +496,7 @@ export const MOCK_RESPONSES = {
 // scores from the payload (matching the real backend shape) instead of computing
 // placeholder hashes in the UI. Qdrant sources get a deterministic placeholder
 // float (0.62–0.96); RDS sources (event, topic) get null (direct DB lookup).
-const QDRANT_PFXS = new Set(['fault_context', 'fault_guidance', 'equipment', 'point', 'ts_summary'])
+const QDRANT_PFXS = new Set(['fault_context', 'fault_guidance', 'equipment', 'point'])
 function autoScores(citations) {
   const s = {}
   for (const c of citations) {

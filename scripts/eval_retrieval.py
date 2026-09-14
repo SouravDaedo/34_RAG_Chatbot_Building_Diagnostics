@@ -11,6 +11,12 @@ For every eval question, run the engine and score two axes:
        - data_sufficient/partial       : FDD path returned a fault_context doc
        - data_insufficient             : did NOT over-claim (insufficient/decline)
 
+A third axis, RANKED RETRIEVAL, scores *where* the expected doc lands among
+Qdrant hits (not just whether it's present) for the FDD categories — this is
+the axis that catches a verbose doc outranking the expected `point` /
+`fault_context` hit, which the presence-only RETRIEVAL check above cannot
+see (it passes as long as the doc is anywhere in the hit list).
+
 Prints a per-question line, an accuracy-by-type table, and overall KPIs. Pure
 retrieval (the rewriter may fire on informal items; the eval set is explicit so it
 mostly doesn't). Needs RDS + Qdrant via the building_diagnostics_dev container.
@@ -101,10 +107,28 @@ def _retrieval_ok(q: dict, r) -> bool:
     return False
 
 
+# Categories where a specific doc_type is expected to be the ranking target —
+# i.e. Qdrant is actually doing retrieval (not a pure-SQL path). Limited to the
+# FDD categories since that's where `retrieved_docs` order matters today.
+_RANKED_DOC_TYPE = {
+    "data_sufficient": "fault_context",
+    "data_partial": "fault_context",
+}
+
+
+def _doc_rank(r, doc_type: str) -> int | None:
+    """1-based rank of the first retrieved doc of `doc_type`, or None if absent."""
+    for i, d in enumerate(r.retrieved_docs, start=1):
+        if d.doc_type == doc_type:
+            return i
+    return None
+
+
 def main() -> None:
     engine = Engine()
     questions = _load()
     by_cat: dict[str, list[tuple[bool, bool]]] = defaultdict(list)
+    ranks: dict[str, list[tuple[str, int | None]]] = defaultdict(list)
     route_hits = retr_hits = 0
 
     print(f"Scoring {len(questions)} questions through the engine:\n", flush=True)
@@ -116,9 +140,16 @@ def main() -> None:
         by_cat[cat].append((rok, dok))
         route_hits += rok
         retr_hits += dok
+
+        rank_str = ""
+        if cat in _RANKED_DOC_TYPE:
+            rank = _doc_rank(r, _RANKED_DOC_TYPE[cat])
+            ranks[cat].append((q["id"], rank))
+            rank_str = f"  rank={rank if rank else 'miss'}"
+
         rw = " +rw" if r.used_rewriter else ""
         print(f"[{'R' if rok else '·'}{'D' if dok else '·'}] {q['id']:<10} {cat:<18} "
-              f"→ {r.path.value:<18} {r.sufficiency.value:<11}{rw}", flush=True)
+              f"→ {r.path.value:<18} {r.sufficiency.value:<11}{rw}{rank_str}", flush=True)
 
     n = len(questions)
     print("\n" + "=" * 60)
@@ -135,6 +166,30 @@ def main() -> None:
     print(f"{'OVERALL':<20} {n:>3}  {route_hits:>3}/{n:<4} {retr_hits:>5}/{n:<4}")
     print(f"\nRouting accuracy:   {route_hits}/{n} = {100*route_hits/n:.0f}%")
     print(f"Retrieval accuracy: {retr_hits}/{n} = {100*retr_hits/n:.0f}%")
+
+    if ranks:
+        all_pairs: list[tuple[str, int | None]] = []
+        print("\n" + "=" * 60)
+        print("RANKED RETRIEVAL (fault_context position among Qdrant hits)")
+        print("-" * 60)
+        print(f"{'category':<20} {'n':>3}  {'MRR':>6}  {'hit@1':>7}  {'hit@3':>7}")
+        for cat, pairs in ranks.items():
+            all_pairs.extend(pairs)
+            rs = [r for _, r in pairs]
+            mrr = sum(1.0 / r for r in rs if r) / len(rs)
+            h1 = sum(1 for r in rs if r == 1) / len(rs) * 100
+            h3 = sum(1 for r in rs if r and r <= 3) / len(rs) * 100
+            print(f"{cat:<20} {len(rs):>3}  {mrr:>6.2f}  {h1:>6.0f}%  {h3:>6.0f}%")
+        print("-" * 60)
+        all_ranks = [r for _, r in all_pairs]
+        mrr = sum(1.0 / r for r in all_ranks if r) / len(all_ranks)
+        h1 = sum(1 for r in all_ranks if r == 1) / len(all_ranks) * 100
+        h3 = sum(1 for r in all_ranks if r and r <= 3) / len(all_ranks) * 100
+        print(f"{'OVERALL':<20} {len(all_ranks):>3}  {mrr:>6.2f}  {h1:>6.0f}%  {h3:>6.0f}%")
+        misses = [qid for qid, r in all_pairs if r is None]
+        if misses:
+            print(f"\n{len(misses)} question(s) never returned the expected doc_type at all: "
+                  f"{misses} — these already fail the RETRIEVAL column above too.")
 
 
 if __name__ == "__main__":

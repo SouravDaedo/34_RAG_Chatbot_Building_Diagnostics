@@ -55,7 +55,7 @@ function ResultMeta({ result }) {
   )
 }
 
-export default function MessageBubble({ message, sessionId, onCitationOpen }) {
+export default function MessageBubble({ message, sessionId, onCitationOpen, onFollowup, isLatest }) {
   const { id, role, content, isStreaming, result } = message
   const isUser = role === 'user'
 
@@ -107,6 +107,25 @@ export default function MessageBubble({ message, sessionId, onCitationOpen }) {
             {result?.chart && (
               <div data-chart-msg={id}>
                 <DiagnosticChart payload={result.chart} />
+              </div>
+            )}
+
+            {result?.chart_offer && !isStreaming && isLatest && onFollowup && (
+              <div className="mt-3 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => onFollowup('yes')}
+                  className="px-3 py-1 rounded-lg text-xs font-medium bg-violet-600 text-white hover:bg-violet-700"
+                >
+                  Yes, show graphs
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onFollowup('no')}
+                  className="px-3 py-1 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-slate-50"
+                >
+                  No thanks
+                </button>
               </div>
             )}
 

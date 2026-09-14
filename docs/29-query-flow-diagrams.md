@@ -127,6 +127,13 @@ Then generation (§4) fetches supplementary window stats
 (🟦 `rds.topics_for_equipment` + 🟦 `rds.window_summaries` on the fault-context
 `related_point_ids`) and calls Sonnet with the structured 5-step schema.
 
+A why / FDD answer does **not** attach a chart on the first turn. The API
+appends a graph offer; if the next message is a short yes, it re-retrieves the
+prior why question with `wants_chart=True` and plots every topic on that unit
+over the diagnostic window (±12h around the named instant). A short no skips the plot. If the original why
+already contained a plot/chart cue, the chart is shown immediately and the
+offer is skipped.
+
 ### 3.3 Cross-equipment special case (e.g. "did AHU_1-0 supply cause the VAV_1-1 fault?")
 ```mermaid
 flowchart LR

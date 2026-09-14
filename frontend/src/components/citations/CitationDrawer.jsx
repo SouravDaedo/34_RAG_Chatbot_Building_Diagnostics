@@ -79,14 +79,6 @@ const GROUP_META = {
     Icon: BookOpen,
     color: 'text-teal-400',
   },
-  ts_summary: {
-    title: (n) => `Daily Summar${n > 1 ? 'ies' : 'y'} · ${n}`,
-    sub:   ()  => 'ts_summary collection',
-    ids:   (items) => items.map((c) => parseCitation(c).id).join(', '),
-    source: 'qdrant',
-    Icon: BookOpen,
-    color: 'text-emerald-400',
-  },
 }
 
 // ── group card ────────────────────────────────────────────────────────────────

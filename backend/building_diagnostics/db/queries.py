@@ -84,49 +84,6 @@ def topics_for_known_equipment() -> list[dict[str, Any]]:
     )
 
 
-def data_time_range(topic_ids: list[int]) -> tuple[datetime | None, datetime | None]:
-    """Min/max historian timestamp for a set of topics (bounded to use the PK)."""
-    row = rds.fetch_one(
-        """
-        SELECT min(ts) AS mn, max(ts) AS mx
-        FROM data
-        WHERE topic_id = ANY(%s)
-          AND ts > now() - interval '5 years'
-        """,
-        (topic_ids,),
-    )
-    return (row["mn"], row["mx"]) if row else (None, None)
-
-
-def daily_summaries(
-    topic_ids: list[int],
-    start: datetime,
-    end: datetime,
-) -> list[dict[str, Any]]:
-    """Per-topic, per-day min/max/mean/std from the historian within [start, end].
-
-    ts is bounded so the (ts, topic_id) primary key drives the scan.
-    """
-    return rds.fetch_all(
-        f"""
-        SELECT topic_id,
-               date_trunc('day', ts)        AS day,
-               count(*)                      AS n,
-               min(value_string::numeric)    AS min_value,
-               max(value_string::numeric)    AS max_value,
-               round(avg(value_string::numeric), 3)    AS mean_value,
-               round(stddev(value_string::numeric), 3) AS std_value
-        FROM data
-        WHERE topic_id = ANY(%s)
-          AND ts BETWEEN %s AND %s
-          AND {_NUMERIC}
-        GROUP BY topic_id, date_trunc('day', ts)
-        ORDER BY topic_id, day
-        """,
-        (topic_ids, start, end),
-    )
-
-
 # ── W4: fault context + troubleshooting guidance ─────────────────────────────
 
 def fault_logs_for_known_equipment() -> list[dict[str, Any]]:
@@ -173,9 +130,9 @@ def window_summaries(
 ) -> list[dict[str, Any]]:
     """Per-topic min/max/mean/std over a single fault window [start, end].
 
-    Like daily_summaries but aggregated across the whole window (no per-day
-    bucket), and also returns the last value in the window — the reading that
-    characterises the fault at its tail. ts-bounded so the PK drives the scan.
+    Aggregated across the whole window (no per-day bucket), and also returns
+    the last value in the window — the reading that characterises the fault
+    at its tail. ts-bounded so the PK drives the scan.
     """
     return rds.fetch_all(
         f"""

@@ -159,6 +159,7 @@ def test_fdd_chart_uses_correlator_order_and_single_unit(monkeypatch):
         path=Intent.FDD_FAULT_EXPLAIN,
         params={
             "equipment_id": 104,
+            "wants_chart": True,
             # correlator ranked SAT first, then damper (other unit), then MAT
             "correlation": [
                 {"dis": "AHU_1-0_Disc_airtemp"},
@@ -174,3 +175,52 @@ def test_fdd_chart_uses_correlator_order_and_single_unit(monkeypatch):
     # anchored on the first-deviation point's unit.
     assert [s["topic_id"] for s in payload["series"]] == [1, 5]
     assert {s["unit"] for s in payload["series"]} == {"°F"}
+
+
+def test_fdd_sensor_window_charts_all_points_without_fault_rows(monkeypatch):
+    topics = [
+        {"topic_id": 1, "dis": "AHU_1-0_Disc_airtemp", "unit": "degreesFahrenheit"},
+        {"topic_id": 3, "dis": "AHU_1-0_OA_damper-pos", "unit": "percent"},
+    ]
+    _wire(
+        monkeypatch,
+        readings=_readings(1) + _readings(3, base=40.0),
+        topics=topics,
+    )
+    r = RetrievalResult(
+        question="Why was the SAT on AHU_1-0 62°F at 09:58 on 2 July 2025?",
+        path=Intent.FDD_FAULT_EXPLAIN,
+        params={
+            "equipment_id": 104,
+            "wants_chart": True,
+            "sensor_window": {
+                "start": START.isoformat(),
+                "end": END.isoformat(),
+                "topic_ids": [1, 3],
+                "stats": [],
+            },
+        },
+        rds_rows=[],
+        sufficiency=Sufficiency.INSUFFICIENT,
+    )
+    payload = builder.build_chart(r)
+    assert [s["topic_id"] for s in payload["series"]] == [1, 3]
+
+
+def test_fdd_sensor_window_waits_for_chart_request():
+    r = RetrievalResult(
+        question="Why was the SAT on AHU_1-0 62°F at 09:58 on 2 July 2025?",
+        path=Intent.FDD_FAULT_EXPLAIN,
+        params={
+            "equipment_id": 104,
+            "sensor_window": {
+                "start": START.isoformat(),
+                "end": END.isoformat(),
+                "topic_ids": [1, 3],
+                "stats": [],
+            },
+        },
+        rds_rows=[],
+        sufficiency=Sufficiency.INSUFFICIENT,
+    )
+    assert builder.build_chart(r) is None

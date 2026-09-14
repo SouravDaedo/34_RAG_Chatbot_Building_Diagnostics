@@ -81,12 +81,14 @@ export default function ChatPanel({ prefillQuestion, onCitationOpen }) {
       {hasMessages ? (
         <>
           <div className="flex-1 overflow-y-auto slim-scroll px-4 py-4 space-y-4">
-            {messages.map((msg) => (
+            {messages.map((msg, i) => (
               <MessageBubble
                 key={msg.id}
                 message={msg}
                 sessionId={sessionId}
                 onCitationOpen={onCitationOpen}
+                onFollowup={send}
+                isLatest={i === messages.length - 1}
               />
             ))}
             <div ref={bottomRef} />

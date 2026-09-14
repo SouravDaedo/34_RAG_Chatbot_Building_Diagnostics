@@ -6,8 +6,7 @@ Takes a `RetrievalResult` from the W5 retrieval engine and returns a grounded
   1. I-don't-know gates — check conditions that require a structured decline
      before touching the LLM.
   2. FDD supplementary data — for fdd_fault_explain, fetch per-point timeseries
-     window stats from RDS (those stats are in Qdrant chunk text but not in the
-     payload, so a live read is needed to pass them to the prompt).
+     window stats from RDS so the prompt and guard have live numbers.
   3. Hallucination guard — after generation, verify every number in the response
      against `result.grounded_values`. One retry with a stricter system prompt if
      any ungrounded numbers are found; return `grounding_ok=False` if still failing.
@@ -70,7 +69,7 @@ def generate(
         )
 
     if result.path == Intent.FDD_FAULT_EXPLAIN:
-        if not result.rds_rows:
+        if not result.rds_rows and not result.params.get("sensor_window"):
             return GenerationResult.decline(
                 result.path,
                 "no matching fault events found for that equipment and time window",
@@ -181,8 +180,16 @@ def _prepare_fdd_grounding(
     window_stats: list[dict] = []
     dis_by_id: dict[int, tuple[str, str]] = {}
 
-    if result.path != Intent.FDD_FAULT_EXPLAIN or not result.rds_rows:
+    if result.path != Intent.FDD_FAULT_EXPLAIN:
         return window_stats, dis_by_id
+    if not result.rds_rows:
+        # No labelled fault — still expose the all-sensor window for a "why at t?" ask.
+        sw = result.params.get("sensor_window") or {}
+        return list(sw.get("stats") or []), {
+            s["topic_id"]: (s.get("dis") or str(s["topic_id"]), s.get("unit") or "")
+            for s in sw.get("stats") or []
+            if s.get("topic_id") is not None
+        }
 
     equipment_id: int | None = result.params.get("equipment_id")
     if equipment_id:
@@ -281,7 +288,7 @@ def generate_stream(result: RetrievalResult, *, concise: bool | None = None):
         yield ("delta", gr.answer)
         yield ("final", gr)
         return
-    if result.path == Intent.FDD_FAULT_EXPLAIN and not result.rds_rows:
+    if result.path == Intent.FDD_FAULT_EXPLAIN and not result.rds_rows and not result.params.get("sensor_window"):
         gr = GenerationResult.decline(
             result.path,
             "no matching fault events found for that equipment and time window",

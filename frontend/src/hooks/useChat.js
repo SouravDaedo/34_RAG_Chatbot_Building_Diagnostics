@@ -8,7 +8,7 @@ import { useSession } from './useSession.js'
  * messages: Array of message objects:
  *   { id, role: 'user'|'assistant', content, isStreaming, result }
  *   result holds the full API response once streaming completes:
- *     { intent, sufficiency, citations, grounding_ok, notes, chart }
+ *     { intent, sufficiency, citations, grounding_ok, notes, chart, chart_offer }
  */
 export function useChat() {
   const [messages, setMessages] = useState([])

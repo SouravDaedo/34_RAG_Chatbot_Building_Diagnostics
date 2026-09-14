@@ -137,12 +137,21 @@ def main() -> None:
     chart_ok = sum(r["chart_built"] for r in charts) / len(charts) * 100 if charts else 0
     lat_med = st.median(r["latency_s"] for r in rows)
 
+    # Over-refusal: false declines on questions that WERE answerable. idk_prec
+    # above only measures recall of correct declines on the insufficient set —
+    # it cannot see a decline gate that has gone too conservative and starts
+    # declining answerable questions. This is that missing half of the
+    # confusion matrix (decline precision, not decline recall).
+    over_refused = [r for r in t1_ans if r["declined"]]
+    over_refusal = len(over_refused) / len(t1_ans) * 100 if t1_ans else 0
+
     emit("=" * 78)
     emit("SECTION 5.2 METRICS (automated)")
     emit("-" * 78)
     emit(f"  Answer accuracy (Tier 1)   {ans_acc:5.0f}%   target >=80%   ({sum(r['tier1_correct'] for r in t1_ans)}/{len(t1_ans)} answerable Tier-1)")
     emit(f"  Hallucination rate         {halluc:5.0f}%   target <= 5%   ({sum(1 for r in rows if r['ungrounded_numbers'])}/{len(rows)} with ungrounded numbers)")
     emit(f"  I-don't-know precision     {idk_prec:5.0f}%   target >=90%   ({sum(r['declined'] for r in unanswerable)}/{len(unanswerable)} unanswerable declined)")
+    emit(f"  Over-refusal rate (T1)     {over_refusal:5.0f}%   target <= 5%   ({len(over_refused)}/{len(t1_ans)} answerable declined) [new]")
     emit(f"  Chart correctness          {chart_ok:5.0f}%   target >=80%   ({sum(r['chart_built'] for r in charts)}/{len(charts)} charts built)")
     emit(f"  Response latency (median)  {lat_med:5.1f}s   (observed, not a target)")
     emit("")
@@ -174,7 +183,7 @@ def main() -> None:
         avg_latency_s=round(lat_med, 2),
         latency_breakdown=breakdown,
         n_questions=len(rows),
-        notes=f"auto run {run_ts}; {len(qs)} questions",
+        notes=f"auto run {run_ts}; {len(qs)} questions; over_refusal={over_refusal:.0f}%",
     )
     emit(f"Logged to local evaluation_runs (id={run_id}, week={week or 'unset'}).")
     emit(f"Logs: {jsonl.name}  /  {log.name}")

@@ -136,3 +136,67 @@ class RetrievalResult:
         self, label: str, value: float | int, unit: str | None = None, source: str = ""
     ) -> None:
         self.grounded_values.append(GroundedValue(label, value, unit, source))
+
+
+def merge_attachment(
+    primary: RetrievalResult, extra: RetrievalResult, intent: Intent | str
+) -> None:
+    """Fold attachment facts into the primary result. Does not overwrite path.
+
+    Attachment `rds_rows` are NOT appended onto the primary list — FDD treats
+    `rds_rows` as fault events (`event_id` required). Grounded values, citations,
+    and Qdrant docs are merged. A failed attachment is noted; a successful
+    attachment can lift a primary DECLINE to SUGGESTIVE so the extra fact is
+    not discarded by the generation decline gate.
+    """
+    name = intent.value if isinstance(intent, Intent) else intent
+    block = {
+        "intent": name,
+        "sufficiency": extra.sufficiency.value,
+        "grounded": [
+            {"label": g.label, "value": g.value, "unit": g.unit}
+            for g in extra.grounded_values
+        ],
+        "notes": list(extra.notes),
+    }
+    primary.params.setdefault("attachment_data", []).append(block)
+    attached = list(primary.params.get("attachments") or [])
+    if name not in attached:
+        attached.append(name)
+    primary.params["attachments"] = attached
+
+    if extra.sufficiency == Sufficiency.DECLINE:
+        reason = extra.notes[-1] if extra.notes else "no data"
+        primary.notes.append(f"attachment {name} declined: {reason}")
+        return
+
+    primary.grounded_values.extend(extra.grounded_values)
+    primary.retrieved_docs.extend(extra.retrieved_docs)
+    for cite in extra.citations:
+        if cite not in primary.citations:
+            primary.citations.append(cite)
+    for note in extra.notes:
+        primary.notes.append(f"attachment {name}: {note}")
+    if extra.source != Source.NONE:
+        if primary.source in (Source.NONE, extra.source):
+            primary.source = extra.source
+        else:
+            primary.source = Source.BOTH
+    if extra.params.get("topic_id") and not primary.params.get("topic_id"):
+        primary.params["topic_id"] = extra.params["topic_id"]
+        if extra.params.get("dis"):
+            primary.params["dis"] = extra.params["dis"]
+    if extra.params.get("sensor_window"):
+        primary.params["sensor_window"] = extra.params["sensor_window"]
+        if extra.params.get("start"):
+            primary.params["start"] = extra.params["start"]
+            primary.params["end"] = extra.params["end"]
+    if (
+        primary.sufficiency == Sufficiency.DECLINE
+        and extra.sufficiency in (Sufficiency.CONCLUSIVE, Sufficiency.SUGGESTIVE)
+        and extra.grounded_values
+    ):
+        primary.sufficiency = Sufficiency.SUGGESTIVE
+        primary.notes.append(
+            f"primary declined; answering from attachment {name}"
+        )

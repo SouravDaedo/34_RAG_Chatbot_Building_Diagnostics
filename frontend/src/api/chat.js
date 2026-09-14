@@ -104,7 +104,7 @@ async function syncChat(question, history, onToken, onDone, signal) {
   const res = await fetch('/api/chat', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ question }),
+    body: JSON.stringify({ question, history }),
     signal,
   })
   if (!res.ok) throw new Error(`chat error: ${res.status}`)

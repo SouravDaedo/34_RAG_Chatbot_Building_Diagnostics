@@ -413,38 +413,73 @@ class Router:
     # -- classification -------------------------------------------------------
 
     def _classify_intent(self, q: str, p: QueryParams, reasons: list[str]) -> Intent:
+        """Collect every matching cue, then pick one primary intent.
+
+        A second cue is stored on `p.extra["attachments"]` so the engine can
+        run that path for extra grounded facts without a second generate call.
+        `wants_chart` stays a flag, never an intent or attachment.
+        """
+        found = self._collect_intents(q, p, reasons)
+        intent, attachments = _select_primary(found, p)
+        attach_names = [i.value for i in attachments]
+        # A "why … at 09:58" question needs every sensor on the unit around that
+        # instant, not a single SAT sample. Replace point_value with sensor_window.
+        if (
+            intent == Intent.FDD_FAULT_EXPLAIN
+            and p.equipment_id
+            and (p.exact_ts or (p.start and p.end))
+        ):
+            attach_names = [n for n in attach_names if n != "point_value"]
+            if "sensor_window" not in attach_names:
+                attach_names.insert(0, "sensor_window")
+        p.extra["candidate_intents"] = [i.value for i in found]
+        p.extra["attachments"] = attach_names
+        if attach_names:
+            reasons.append("attachments=" + ",".join(attach_names))
+        reasons.append(f"intent={intent.value}")
+        return intent
+
+    def _collect_intents(self, q: str, p: QueryParams, reasons: list[str]) -> list[Intent]:
+        """Independent cue checks — not first-match-wins."""
+
         def has(cues: tuple[str, ...]) -> bool:
             return any(c in q for c in cues)
 
-        # Order matters: most specific first.
+        found: list[Intent] = []
         if has(_FAULT_LOOKUP_CUES) and ("fault" in q or p.fault_phrase):
-            intent = Intent.FAULT_LOOKUP
-        elif has(_FAULT_EXPLAIN_CUES) and (p.fault_phrase or "fault" in q or p.equipment_name):
-            intent = Intent.FDD_FAULT_EXPLAIN
-        elif _child_zone_ranking_signal(q, p):
+            found.append(Intent.FAULT_LOOKUP)
+        if has(_FAULT_EXPLAIN_CUES) and (
+            p.fault_phrase or "fault" in q or p.equipment_name
+        ):
+            found.append(Intent.FDD_FAULT_EXPLAIN)
+        if _child_zone_ranking_signal(q, p):
             p.extra["child_zone_ranking"] = True
             p.extra["rank_worst"] = bool(re.search(r"\b(worst|highest|most)\b", q))
             reasons.append("child_zone_ranking")
-            intent = Intent.SETPOINT_COMPLIANCE
-        elif _threshold_stats_signal(q, p):
-            intent = Intent.STATS
+            found.append(Intent.SETPOINT_COMPLIANCE)
         elif _setpoint_signal(q) and p.metric:
-            intent = Intent.SETPOINT_COMPLIANCE
-        elif has(_EQUIPMENT_CUES):
-            intent = Intent.EQUIPMENT_INFO
-        elif p.aggregation in ("avg", "min", "max", "count", "percentage") and p.metric:
-            intent = Intent.STATS
-        elif p.exact_ts and p.metric:
-            intent = Intent.POINT_VALUE
-        elif p.metric and (p.start or p.wants_chart):
-            # "plot SAT from 1-7 July" → trend = point_value path with chart flag
-            intent = Intent.POINT_VALUE
-        elif p.metric:
-            intent = Intent.POINT_VALUE
-        else:
-            intent = Intent.UNKNOWN
-        reasons.append(f"intent={intent.value}")
-        return intent
+            found.append(Intent.SETPOINT_COMPLIANCE)
+        stats_hit = _threshold_stats_signal(q, p) or (
+            p.aggregation in ("avg", "min", "max", "count", "percentage") and p.metric
+        )
+        # "how many faults … and what was SAT at 09:58" sets aggregation=count
+        # because of "how many"; that count is the fault ask, not a SAT stat.
+        if stats_hit and not (
+            Intent.FAULT_LOOKUP in found and p.aggregation in ("count", "total")
+        ):
+            found.append(Intent.STATS)
+        if has(_EQUIPMENT_CUES):
+            found.append(Intent.EQUIPMENT_INFO)
+        # Exact timestamp is a distinct "what was the value" ask. A bare metric
+        # is NOT collected here — that would make every stats question dual.
+        if p.exact_ts and p.metric:
+            found.append(Intent.POINT_VALUE)
+        if found:
+            return found
+        # Single-path fallbacks (unchanged from the original elif tail).
+        if p.metric:
+            return [Intent.POINT_VALUE]
+        return []
 
     def _score_confidence(
         self, intent: Intent, p: QueryParams, reasons: list[str]
@@ -473,4 +508,44 @@ class Router:
             score += 0.25
         elif p.metric:
             score += 0.15
+        if p.extra.get("attachments"):
+            score += 0.15
         return min(score, 0.97)
+
+
+def _select_primary(
+    found: list[Intent], p: QueryParams
+) -> tuple[Intent, list[Intent]]:
+    """Pick the answer's path; leftover cues become attachments."""
+    unique = list(dict.fromkeys(found))
+    if not unique:
+        return Intent.UNKNOWN, []
+
+    if Intent.FDD_FAULT_EXPLAIN in unique:
+        primary = Intent.FDD_FAULT_EXPLAIN
+    elif Intent.FAULT_LOOKUP in unique:
+        primary = Intent.FAULT_LOOKUP
+    elif p.extra.get("child_zone_ranking"):
+        primary = Intent.SETPOINT_COMPLIANCE
+    elif (
+        Intent.SETPOINT_COMPLIANCE in unique and Intent.STATS in unique
+    ):
+        primary = Intent.SETPOINT_COMPLIANCE
+    elif len(unique) == 1:
+        primary = unique[0]
+    else:
+        primary = next(
+            (
+                cand
+                for cand in (
+                    Intent.POINT_VALUE,
+                    Intent.STATS,
+                    Intent.SETPOINT_COMPLIANCE,
+                    Intent.EQUIPMENT_INFO,
+                )
+                if cand in unique
+            ),
+            unique[0],
+        )
+    attachments = [i for i in unique if i != primary]
+    return primary, attachments

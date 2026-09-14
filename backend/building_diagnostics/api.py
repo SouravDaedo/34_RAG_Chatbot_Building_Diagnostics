@@ -63,6 +63,7 @@ class ChatResponse(BaseModel):
     grounding_ok: bool
     notes: list[str]
     chart: dict | None = None
+    chart_offer: bool = False
     elapsed_ms: int | None = None
     timings: list[dict] = []  # per-stage / per-call latency (see building_diagnostics.obs)
 
@@ -98,7 +99,7 @@ def health() -> dict[str, object]:
 def chat(body: ChatRequest) -> ChatResponse:
     if not body.question or not body.question.strip():
         raise HTTPException(status_code=422, detail="question must not be empty")
-    return _run_chat(body.question)
+    return _run_chat(body.question, body.history)
 
 
 @app.post("/chat/stream")
@@ -120,11 +121,11 @@ def chat_stream(body: ChatRequest) -> StreamingResponse:
 
     if get_settings().generation_streaming:
         return StreamingResponse(
-            _real_stream(body.question), media_type="text/event-stream"
+            _real_stream(body.question, body.history), media_type="text/event-stream"
         )
 
     def replay_stream():
-        resp = _run_chat(body.question)
+        resp = _run_chat(body.question, body.history)
         for token in _tokenize(resp.answer):
             yield f"data: {json.dumps({'token': token})}\n\n"
         final = resp.model_dump()
@@ -135,11 +136,22 @@ def chat_stream(body: ChatRequest) -> StreamingResponse:
     return StreamingResponse(replay_stream(), media_type="text/event-stream")
 
 
-def _real_stream(question: str):
+def _real_stream(question: str, history: list[ChatMessage] | None = None):
     """SSE generator for real token streaming (GENERATION_STREAMING=true)."""
     from building_diagnostics.charts import build_chart
+    from building_diagnostics.chat_followup import followup_kind
     from building_diagnostics.generation.engine import generate_stream
     from building_diagnostics.retrieval.engine import retrieve
+
+    kind = followup_kind(question, history)
+    if kind:
+        resp = _followup_response(question, history, kind)
+        yield f"data: {json.dumps({'token': resp.answer})}\n\n"
+        final = resp.model_dump()
+        final["done"] = True
+        yield f"data: {json.dumps(final)}\n\n"
+        yield "data: [DONE]\n\n"
+        return
 
     t0 = time.perf_counter()
     with obs.collect() as spans:
@@ -165,7 +177,10 @@ def _real_stream(question: str):
         # Don't attach a chart to an "I don't know" answer. Retrieval may be
         # conclusive while generation declines after the grounding retry,
         # so gate on the FINAL generation sufficiency, not the retrieval result.
-        if final_gr and final_gr.sufficiency != Sufficiency.DECLINE:
+        if final_gr and final_gr.sufficiency != Sufficiency.DECLINE and (
+            result.params.get("wants_chart")
+            or result.path.value != "fdd_fault_explain"
+        ):
             try:
                 chart = build_chart(result)
             except Exception:
@@ -174,8 +189,9 @@ def _real_stream(question: str):
     notes = list(final_gr.notes)
     if chart_note:
         notes.append(chart_note)
+    answer, chart_offer = _maybe_offer_chart(final_gr.answer, result, final_gr.sufficiency)
     resp = ChatResponse(
-        answer=final_gr.answer,
+        answer=answer,
         intent=final_gr.intent.value,
         sufficiency=final_gr.sufficiency.value,
         citations=final_gr.citations,
@@ -183,6 +199,7 @@ def _real_stream(question: str):
         grounding_ok=final_gr.grounding_ok,
         notes=notes,
         chart=chart,
+        chart_offer=chart_offer,
         elapsed_ms=int((time.perf_counter() - t0) * 1000),
         timings=spans,
     )
@@ -249,10 +266,15 @@ def report(body: ReportRequest) -> Response:
 
 # ── chat core (shared by sync + SSE) ────────────────────────────────────────────
 
-def _run_chat(question: str) -> ChatResponse:
+def _run_chat(question: str, history: list[ChatMessage] | None = None) -> ChatResponse:
     from building_diagnostics.charts import build_chart
+    from building_diagnostics.chat_followup import followup_kind
     from building_diagnostics.generation.engine import generate
     from building_diagnostics.retrieval.engine import retrieve
+
+    kind = followup_kind(question, history)
+    if kind:
+        return _followup_response(question, history, kind)
 
     t0 = time.perf_counter()
     with obs.collect() as spans:
@@ -264,7 +286,12 @@ def _run_chat(question: str) -> ChatResponse:
         chart_note: str | None = None
         # Gate the chart on the FINAL generation sufficiency (see streaming path):
         # no chart under a decline, including a post-retry grounding decline.
-        if response.sufficiency != Sufficiency.DECLINE:
+        # FDD charts wait for an explicit yes unless the question already asked
+        # to plot (result.params.wants_chart).
+        if response.sufficiency != Sufficiency.DECLINE and (
+            result.params.get("wants_chart")
+            or result.path.value != "fdd_fault_explain"
+        ):
             try:
                 chart = build_chart(result)
             except Exception:
@@ -273,9 +300,10 @@ def _run_chat(question: str) -> ChatResponse:
     if chart_note:
         notes.append(chart_note)
 
+    answer, chart_offer = _maybe_offer_chart(response.answer, result, response.sufficiency)
     elapsed_ms = int((time.perf_counter() - t0) * 1000)
     return ChatResponse(
-        answer=response.answer,
+        answer=answer,
         intent=response.intent.value,
         sufficiency=response.sufficiency.value,
         citations=response.citations,
@@ -283,8 +311,87 @@ def _run_chat(question: str) -> ChatResponse:
         grounding_ok=response.grounding_ok,
         notes=notes,
         chart=chart,
+        chart_offer=chart_offer,
         elapsed_ms=elapsed_ms,
         timings=spans,
+    )
+
+
+def _maybe_offer_chart(answer: str, result, sufficiency) -> tuple[str, bool]:
+    from building_diagnostics.chat_followup import CHART_OFFER
+    from building_diagnostics.retrieval.result import Intent, Sufficiency
+
+    if sufficiency == Sufficiency.DECLINE:
+        return answer, False
+    if result.path != Intent.FDD_FAULT_EXPLAIN:
+        return answer, False
+    if result.params.get("wants_chart"):
+        return answer, False
+    if not result.params.get("sensor_window") and not result.params.get("equipment_id"):
+        return answer, False
+    if CHART_OFFER.lower() in answer.lower():
+        return answer, True
+    return f"{answer.rstrip()}\n\n{CHART_OFFER}", True
+
+
+def _followup_response(question: str, history, kind: str) -> ChatResponse:
+    from building_diagnostics.charts import build_chart
+    from building_diagnostics.chat_followup import prior_why_question
+    from building_diagnostics.retrieval import paths
+    from building_diagnostics.retrieval.engine import Engine, retrieve
+    from building_diagnostics.retrieval.result import Intent, Sufficiency, merge_attachment
+
+    if kind == "chart_no":
+        return ChatResponse(
+            answer="Okay — I will skip the graphs.",
+            intent="fdd_fault_explain",
+            sufficiency="suggestive",
+            citations=[],
+            grounding_ok=True,
+            notes=["chart_offer_declined"],
+            chart=None,
+            chart_offer=False,
+        )
+
+    why = prior_why_question(history) or question
+    result = retrieve(why)
+    result.params["wants_chart"] = True
+    if not result.params.get("sensor_window"):
+        engine = Engine()
+        decision = engine.route(why)
+        if decision.params.equipment_id and (
+            decision.params.exact_ts or (decision.params.start and decision.params.end)
+        ):
+            extra = paths.equipment_sensor_window(decision)
+            merge_attachment(result, extra, "sensor_window")
+    chart = None
+    note = None
+    try:
+        chart = build_chart(result)
+    except Exception:
+        note = "chart unavailable (data fetch failed)"
+    if chart is None and note is None:
+        note = "no sensor traces available for that window"
+    name = result.params.get("equipment_name") or "this equipment"
+    answer = (
+        f"Here are the sensor traces for {name} over the diagnostic window."
+        if chart
+        else "I could not build a graph for that window."
+    )
+    return ChatResponse(
+        answer=answer,
+        intent=result.path.value if result.path != Intent.UNKNOWN else "fdd_fault_explain",
+        sufficiency=(
+            result.sufficiency.value
+            if result.sufficiency != Sufficiency.DECLINE
+            else "suggestive"
+        ),
+        citations=result.citations,
+        citation_scores=_citation_scores(result, result.citations),
+        grounding_ok=True,
+        notes=[n for n in (result.notes + ([note] if note else []))],
+        chart=chart,
+        chart_offer=False,
     )
 
 

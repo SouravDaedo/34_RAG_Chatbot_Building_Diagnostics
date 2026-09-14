@@ -8,7 +8,7 @@ and PDF reporting.
 ## Architecture
 
 - PostgreSQL supplies equipment, point, time-series, and fault-event data.
-- Qdrant stores embedded equipment, point, summary, fault-context, and guidance documents.
+- Qdrant stores embedded equipment, point, fault-context, and guidance documents.
 - FastAPI exposes synchronous and streaming chat, fault, feedback, and report endpoints.
 - The generation layer supports Anthropic and Gemini providers and verifies generated
   numeric claims against retrieved values.
@@ -182,8 +182,14 @@ uv run python pipeline/run.py
 ## Evaluate
 
 The included evaluation harness exercises routing, retrieval, generation, numeric
-grounding, decline behavior, charts, and latency. The supplied question files are
-example fixtures tied to the sample schema and should be replaced for a new building.
+grounding, decline behavior, charts, and latency. Three layers, run in order of
+cost — each proves something the others don't:
+
+| Layer | Command | Needs | Cost |
+|---|---|---|---|
+| Offline unit tests | `uv run pytest` | Nothing (mocks RDS/Qdrant) | Free |
+| Retrieval-only eval | `docker exec building_diagnostics_dev python scripts/eval_retrieval.py` | RDS + Qdrant | Free (no LLM call) |
+| End-to-end eval | `docker compose --env-file config/.env run --rm backend python evaluation/run_eval.py` | RDS + Qdrant + model keys | Costs LLM spend |
 
 ```bash
 # Offline unit tests
@@ -192,11 +198,44 @@ uv run pytest
 # Lint
 uv run ruff check .
 
-# End-to-end evaluation; requires configured database and model access
+# Retrieval-only: routing + retrieved facts vs sql_expected, no LLM cost.
+# Add a path argument to score a different question file (see below).
+docker exec building_diagnostics_dev python scripts/eval_retrieval.py
+docker exec building_diagnostics_dev python scripts/eval_retrieval.py evaluation/expanded_tier1.json
+docker exec building_diagnostics_dev python scripts/eval_retrieval.py evaluation/robustness_paraphrase.json
+
+# End-to-end: routing, retrieval, generation, grounding, decline, charts, latency.
+# Delegates to scripts/structured_eval.py; requires configured database and model access.
 docker compose --env-file config/.env run --rm backend python evaluation/run_eval.py
 ```
 
+Question fixtures, all tied to the sample schema (replace for a new building — see
+below):
+
+| File | Purpose |
+|---|---|
+| `evaluation/dev_questions.json` | Core hand-curated set (40 questions, all six intents + decline + Tier-2 FDD calibration) |
+| `evaluation/expanded_tier1.json` | Larger, self-generated Tier-1 set for routing/decline statistics at scale |
+| `evaluation/robustness_paraphrase.json` | Informal paraphrases of core-set questions, to catch router cue/synonym gaps before a real user hits them (diagnostic, not a pass/fail gate) |
+
 Evaluation artifacts are written below `evaluation/results/` and ignored by Git.
+
+### Feedback → eval flywheel
+
+Thumbs-down / partial ratings from the chat UI are recorded locally (see
+[Architecture](#architecture)) but don't become regression tests on their own —
+run the harvester periodically to pull them into a triage queue, then hand-write
+the ones that are real misses into `dev_questions.json`:
+
+```bash
+uv run python scripts/harvest_feedback.py
+```
+
+This writes `evaluation/feedback_candidates.json` with each new negative rating
+marked `needs_triage`; mark each one `promoted` or `rejected` once you've acted on
+it. See [`docs/30-potential-to-improve-and-testing.md`](docs/30-potential-to-improve-and-testing.md)
+for the full evaluation methodology, including metrics still on the roadmap
+(CI gating, an adversarial/off-topic question set, automated LLM-judge scoring).
 
 ## Customize for another building
 
@@ -207,7 +246,8 @@ with these files:
 2. `backend/building_diagnostics/retrieval/topics.py` — map user concepts to point names.
 3. `backend/building_diagnostics/ingestion/chunks.py` — adapt equipment and point naming.
 4. `backend/building_diagnostics/retrieval/rewriter.py` — adjust domain context if needed.
-5. `evaluation/dev_questions.json` — replace sample questions and verified answers.
+5. `evaluation/dev_questions.json` — replace sample questions and verified answers
+   (and `evaluation/robustness_paraphrase.json`, which paraphrases it).
 6. `frontend/src/mocks/` — replace or remove sample UI data.
 
 Then choose new `DB_NAME`, `QDRANT_COLLECTION`, and `FEEDBACK_DB_PATH` values in

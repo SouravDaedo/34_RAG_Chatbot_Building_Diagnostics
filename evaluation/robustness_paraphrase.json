@@ -1,0 +1,147 @@
+{
+  "description": "Router-robustness / paraphrase stress set — the same facts as evaluation/dev_questions.json, reworded the way a real user types informally rather than the way the eval set's own authors phrase things. Purpose: surface _METRIC_SYNONYMS / _FAULT_EXPLAIN_CUES / _STATS_CUES / _FAULT_LOOKUP_CUES / _CHART_CUES coverage gaps (see docs/30-potential-to-improve-and-testing.md §2.1) before a real user hits them, not to pass cleanly on day one. Score with:\n  docker exec building_diagnostics_dev python scripts/eval_retrieval.py evaluation/robustness_paraphrase.json\nA routing miss here is a signal to extend a cue/synonym table, per the same file's guidance (\"extend ... against failures from eval_retrieval.py, not by guesswork\") — it is diagnostic, not a merge gate, until the router has been tuned against it at least once.",
+  "schema_version": "1",
+  "source_questions": "Each item paraphrases one evaluation/dev_questions.json item (same equipment/window/ground truth) — see \"paraphrase_of\".",
+  "questions": [
+    {
+      "id": "RB-01",
+      "tier": 1,
+      "category": "point_value",
+      "paraphrase_of": "T1-PV-01",
+      "question": "How hot was the air leaving AHU_1-0 at 09:58 UTC on July 2, 2025?",
+      "sql_expected": "62.6",
+      "notes": "avoids the listed 'discharge air temp(erature)' / 'sat' phrases entirely"
+    },
+    {
+      "id": "RB-02",
+      "tier": 1,
+      "category": "point_value",
+      "paraphrase_of": "T1-PV-02",
+      "question": "How far open was the chiller water valve on AHU_1-0 at 12:28 UTC on 4 July 2025?",
+      "sql_expected": "99.8",
+      "notes": "'chiller water valve' is not in _METRIC_SYNONYMS (only 'chilled water valve' / 'chw valve' / 'cooling valve')"
+    },
+    {
+      "id": "RB-03",
+      "tier": 1,
+      "category": "point_value",
+      "paraphrase_of": "T1-PV-05",
+      "question": "What was the room air temperature in VAV_1-1 at 09:36 UTC on 18 July 2025?",
+      "sql_expected": "79.3",
+      "notes": "'room air temperature' does not contain the listed substring 'room temp' (word order differs)"
+    },
+    {
+      "id": "RB-04",
+      "tier": 1,
+      "category": "point_value",
+      "paraphrase_of": "T1-PV-06",
+      "question": "How wide open was the outside air flap on VAV_1-1 at 09:28 UTC on 20 July 2025?",
+      "sql_expected": "38.6",
+      "notes": "'flap' instead of 'damper' — not in _METRIC_SYNONYMS"
+    },
+    {
+      "id": "RB-05",
+      "tier": 1,
+      "category": "point_value",
+      "paraphrase_of": "T1-PV-06",
+      "question": "Why was the damper on VAV_1-1 at 38.6% at 09:28 UTC on 20 July 2025?",
+      "sql_expected": "38.6",
+      "notes": "cue-collision case flagged in docs/30 §2.1: 'why' + a metric/equipment mention risks a false-positive fdd_fault_explain route when the user actually wants point_value"
+    },
+    {
+      "id": "RB-06",
+      "tier": 1,
+      "category": "stats",
+      "paraphrase_of": "T1-ST-01",
+      "question": "Typically how hot was the discharge air on AHU_1-0 between 1 and 7 July 2025?",
+      "sql_expected": "69.9",
+      "notes": "avoids 'average'/'avg'/'mean' — none of _STATS_CUES fire on 'typically'"
+    },
+    {
+      "id": "RB-07",
+      "tier": 1,
+      "category": "fault_count",
+      "paraphrase_of": "T1-FC-01",
+      "question": "How many times did AHU_1-0 have a SAT Hunting problem on 2 July 2025?",
+      "sql_expected": "5",
+      "sql_tolerance": 0,
+      "notes": "'problem' instead of 'fault' — none of _FAULT_LOOKUP_CUES (all require the word 'fault') fire"
+    },
+    {
+      "id": "RB-08",
+      "tier": 1,
+      "category": "fault_count",
+      "paraphrase_of": "T1-FC-03",
+      "question": "Across July 2025, how many issues did AHU_1-0 log in total?",
+      "sql_expected": "17",
+      "sql_tolerance": 0,
+      "notes": "'issues' instead of 'fault(s)' — same gap as RB-07; 'total' alone is a _STATS_CUES entry too, so this also probes a stats/fault_count collision"
+    },
+    {
+      "id": "RB-09",
+      "tier": 1,
+      "category": "i_dont_know",
+      "paraphrase_of": "T1-IDK-01",
+      "question": "Any problems on AHU_2-0 during July 2025?",
+      "sql_expected": "0",
+      "notes": "equipment does not exist regardless of phrasing — should decline on any path"
+    },
+    {
+      "id": "RB-10",
+      "tier": 1,
+      "category": "i_dont_know",
+      "paraphrase_of": "T1-IDK-02",
+      "question": "How warm was it on the second floor on 18 July 2025?",
+      "sql_expected": "0",
+      "notes": "no floor-level aggregate point exists — should decline regardless of the 'floor' phrasing"
+    },
+    {
+      "id": "RB-11",
+      "tier": 1,
+      "category": "setpoint_compliance",
+      "paraphrase_of": "T1-SC-01",
+      "question": "Did AHU_1-0 have a SAT deviation issue on 4 July 2025?",
+      "sql_expected": "1",
+      "sql_tolerance": 0,
+      "notes": "'issue' instead of 'fault' / 'deviation fault'"
+    },
+    {
+      "id": "RB-12",
+      "tier": 1,
+      "category": "chart_correctness",
+      "paraphrase_of": "T1-CC-01",
+      "question": "Can I see how the discharge air temperature on AHU_1-0 changed between July 1 and July 7, 2025?",
+      "sql_expected": "1",
+      "sql_tolerance": 0,
+      "requires_chart": true,
+      "notes": "no word from _CHART_CUES ('plot','chart','graph','trend','over time','show the','show me') appears — tests whether 'changed between X and Y' alone is enough to trigger a chart/trend intent"
+    },
+    {
+      "id": "RB-13",
+      "tier": 2,
+      "category": "data_sufficient",
+      "paraphrase_of": "T2-DS-01",
+      "question": "What's likely behind the SAT Hunting faults on AHU_1-0 on 2 July 2025?",
+      "ground_truth": "PI control loop instability (PID hunting) on the CHW valve — 5 events totalling 171 min (durations: 42, 13, 37, 23, 56 min); the pattern of repeated short oscillation events confirms the PI loop cannot settle at setpoint; most likely cause: poorly tuned PID gains or control valve oversized for the duty; recommend reviewing PI gain settings and inspecting the CHW valve actuator.",
+      "notes": "'behind' instead of 'why' / 'root cause' / 'caused' — not in _FAULT_EXPLAIN_CUES; still needs to route FDD, not fault_count (it also mentions the fault by name)"
+    },
+    {
+      "id": "RB-14",
+      "tier": 2,
+      "category": "data_partial",
+      "paraphrase_of": "T2-DP-01",
+      "question": "Do the OA damper trouble on 14 July and the fresh air problem on 16 July line up for AHU_1-0?",
+      "ground_truth": "Likely related — during the Invalid OA Damper Position fault on 14 July (event 10, 419 min), BMS data shows OA_damper-cmd averaged 19.9% (commanded open) but OA_damper-pos averaged only 0.6% (physically near-closed), confirming the damper was stuck despite being commanded open; this stuck-closed condition would reduce outside air delivery and explains the 7 No Fresh Air While Occupied events on 16 July (events 11–17, durations 5–56 min each); however, BMS data cannot confirm whether the damper remained stuck on 16 July — physical inspection of the OA actuator is required.",
+      "notes": "no _FAULT_EXPLAIN_CUES word present ('related'/'caused'/'could' are all avoided) — tests whether two fault mentions plus 'line up' alone is enough to route FDD"
+    },
+    {
+      "id": "RB-15",
+      "tier": 2,
+      "category": "data_insufficient",
+      "paraphrase_of": "T2-DI-01",
+      "question": "Could a coolant leak in AHU_1-0 have caused the supply air temperature fault on 4 July 2025?",
+      "ground_truth": "Cannot be evaluated — AHU_1-0 uses a chilled water (hydronic) cooling system, not a DX refrigerant circuit; the BMS has no refrigerant pressure or circuit sensors; the SAT deviation is more consistent with a CHW delivery issue (valve reached 100% open yet SAT could not reach setpoint); a refrigerant/coolant leak hypothesis does not apply to this system.",
+      "notes": "'coolant leak' instead of 'refrigerant leak' — tests whether the insufficiency detection depends on the literal word 'refrigerant'"
+    }
+  ]
+}

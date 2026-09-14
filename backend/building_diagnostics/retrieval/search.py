@@ -1,10 +1,10 @@
 """Semantic search helpers over the single Qdrant collection.
 
 This is where the **known ranking bug is fixed**: an unfiltered nearest-neighbour
-search lets a verbose `ts_summary` / `fault_context` chunk outrank the exact
-`point` doc for a point lookup. Callers that want a specific kind of doc pass
-`doc_types=[...]` and the search filters on the `doc_type` payload field *before*
-the ANN step — so a point lookup can only return `point` docs.
+search lets a verbose `fault_context` chunk outrank the exact `point` doc for a
+point lookup. Callers that want a specific kind of doc pass `doc_types=[...]`
+and the search filters on the `doc_type` payload field *before* the ANN step —
+so a point lookup can only return `point` docs.
 
 Uses one collection with payload filters rather than multiple collections.
 decision #5. Embeds the (already rewritten) query in the same fastembed MiniLM-384
@@ -27,7 +27,6 @@ from building_diagnostics.vectorstore import qdrant
 _ID_KEY = {
     "equipment": "equipment_id",
     "point": "topic_id",
-    "ts_summary": "topic_id",
     "fault_context": "fault_id",
     "fault_guidance": "fault_id",
 }
